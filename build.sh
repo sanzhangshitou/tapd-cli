@@ -1,12 +1,12 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # build.sh — 将 tapd-cli 打包成独立可执行二进制（Node.js SEA）
 # 目标文件: dist/tapd-cli-bin（无需目标机器安装 Node.js）
 
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "${BASH_SOURCE[0]}")"
 
 echo "▶ 1/3  esbuild: 打包 TS → CJS bundle..."
-esbuild src/index.ts \
+./node_modules/.bin/esbuild src/index.ts \
   --bundle \
   --platform=node \
   --format=cjs \

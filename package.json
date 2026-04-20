@@ -10,7 +10,7 @@
   "scripts": {
     "start": "tsx src/index.ts",
     "dev": "tsx watch src/index.ts",
-    "build": "sh build.sh",
+    "build": "bash build.sh",
     "build:bundle": "esbuild src/index.ts --bundle --platform=node --format=cjs --outfile=dist/tapd-cli.cjs --minify"
   },
   "dependencies": {
