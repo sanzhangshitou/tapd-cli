@@ -1,0 +1,31 @@
+{
+  "name": "tapd-cli",
+  "version": "1.0.0",
+  "description": "TAPD OpenAPI CLI tool for TypeScript",
+  "main": "src/index.ts",
+  "type": "module",
+  "bin": {
+    "tapd-cli": "src/index.ts"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "build": "sh build.sh",
+    "build:bundle": "esbuild src/index.ts --bundle --platform=node --format=cjs --outfile=dist/tapd-cli.cjs --minify"
+  },
+  "dependencies": {
+    "commander": "^11.1.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.7.1",
+    "typescript": "^5.3.3"
+  },
+  "keywords": [
+    "tapd",
+    "cli",
+    "api",
+    "typescript"
+  ],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,5 @@
+{
+  "main": "dist/tapd-cli.cjs",
+  "output": "dist/tapd-cli-sea.blob",
+  "disableExperimentalSEAWarning": true
+}
