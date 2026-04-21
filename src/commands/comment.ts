@@ -83,12 +83,12 @@ export function registerComment(program: Command): void {
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
-      const rawEntryType = kv['entry-type'] ?? kv['entry_type'] ?? kv['entrytype'] ?? ''
-      const entryId = kv['entry-id'] ?? kv['entry_id'] ?? kv['entryid'] ?? ''
+      const rawEntryType = kv['entry-type'] ?? kv['entry_type'] ?? kv['entrytype'] ?? env.defaultEntryType
+      const entryId = kv['entry-id'] ?? kv['entry_id'] ?? kv['entryid'] ?? env.defaultEntryId
       const description = kv['description'] ?? kv['desc'] ?? ''
       const author = kv['author'] ?? env.defaultAuthor
-      const rootId = kv['root-id'] ?? kv['root_id'] ?? ''
-      const replyId = kv['reply-id'] ?? kv['reply_id'] ?? ''
+      const rootId = kv['root-id'] ?? kv['root_id'] ?? env.defaultRootId
+      const replyId = kv['reply-id'] ?? kv['reply_id'] ?? env.defaultReplyId
 
       // ─── 参数校验 + 友好提示 ────────────────────────────────────────────
       const errors: string[] = []
