@@ -22,7 +22,8 @@
     "registry": "https://mirrors.tencent.com/npm/"
   },
   "dependencies": {
-    "commander": "^11.1.0"
+    "commander": "^11.1.0",
+    "marked": "^18.0.2"
   },
   "devDependencies": {
     "esbuild": "^0.28.0",
