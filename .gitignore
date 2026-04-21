@@ -1,8 +1,10 @@
 # 依赖
 node_modules/
 
-# 构建产物
-dist/
+# 构建产物：dist/tapd-cli.cjs 已提交，供 npx skills add 直接使用
+# SEA 二进制产物不提交（太大）
+dist/tapd-cli-bin
+dist/tapd-cli-sea.blob
 
 # TypeScript 编译缓存
 *.tsbuildinfo
