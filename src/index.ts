@@ -37,7 +37,23 @@ program
     '  TAPD_TOKEN          Bearer Token（必须）\n' +
     '  TAPD_WORKSPACE_IDS  默认项目 ID\n' +
     '  TAPD_NPC_ROLE       默认 author/creator\n' +
-    '  TAPD_CLI_LOG        日志：1=text | json | silent（默认）'
+    '  TAPD_CLI_LOG        日志：1=text | json | silent（默认）\n\n' +
+    '快速示例 — 添加评论（description 自动识别 HTML/Markdown/纯文本）：\n\n' +
+    '  # 1. 纯文本评论（自动包裹 <p>）\n' +
+    '  tapd-cli comment add entry-type=stories entry-id=123456 \\\n' +
+    '          description="已完成代码审查"\n\n' +
+    '  # 2. Markdown 评论（自动转 HTML，支持标题/列表/表格/代码块/加粗等）\n' +
+    '  tapd-cli comment add entry-type=bug entry-id=789012 \\\n' +
+    '          description="## 分析结果\n' +
+    '  - 问题1: **空指针**\n' +
+    '  - 问题2: 内存泄漏\n' +
+    '  > 结论: 需要修复"\n\n' +
+    '  # 3. HTML 评论（直接使用）\n' +
+    '  tapd-cli comment add entry-type=stories entry-id=123456 \\\n' +
+    '          description="<p>这是 <b>HTML</b> 评论</p>"\n\n' +
+    '  # 4. entry-type 支持自动适配（story→stories, bugs→bug, task→tasks）\n' +
+    '  tapd-cli comment add entry-type=story entry-id=123456 description="自动适配"\n\n' +
+    '更多子命令用法：tapd-cli <实体> <子命令> --help'
   )
   .version('2.1.0')
 

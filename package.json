@@ -1,22 +1,30 @@
 {
   "name": "tapd-cli",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "description": "TAPD OpenAPI CLI tool for TypeScript",
-  "main": "src/index.ts",
+  "main": "dist/tapd-cli.cjs",
   "type": "module",
   "bin": {
-    "tapd-cli": "src/index.ts"
+    "tapd-cli": "dist/tapd-cli.cjs"
   },
+  "files": [
+    "dist/tapd-cli.cjs"
+  ],
   "scripts": {
     "start": "tsx src/index.ts",
     "dev": "tsx watch src/index.ts",
     "build": "bash build.sh",
-    "build:bundle": "esbuild src/index.ts --bundle --platform=node --format=cjs --outfile=dist/tapd-cli.cjs --minify"
+    "build:bundle": "esbuild src/index.ts --bundle --platform=node --format=cjs --outfile=dist/tapd-cli.cjs --minify",
+    "prepublishOnly": "npm run build:bundle"
+  },
+  "publishConfig": {
+    "registry": "https://mirrors.tencent.com/npm/"
   },
   "dependencies": {
     "commander": "^11.1.0"
   },
   "devDependencies": {
+    "esbuild": "^0.28.0",
     "tsx": "^4.7.1",
     "typescript": "^5.3.3"
   },
