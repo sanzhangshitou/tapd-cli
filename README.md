@@ -118,7 +118,27 @@ tapd-cli tcase --help
 tapd-cli story add --help
 ```
 
-## 构建独立二进制（可选）
+## 构建
+
+### 构建 bundle（必须）
+
+**修改 `src/` 下的源码后，必须重新构建并将产物一起提交**，否则 skill 实际运行的仍是旧版本：
+
+```bash
+npm run build:bundle
+# 产出：skills/tapd-cli/scripts/tapd-cli.cjs
+```
+
+提交时需同时包含源码和产物：
+
+```bash
+git add src/ skills/tapd-cli/scripts/tapd-cli.cjs
+git commit -m "feat: ..."
+```
+
+> `pre-push` hook 会在每次 push 前自动执行构建，并在产物有未提交变更时阻止 push。
+
+### 构建独立二进制（可选）
 
 使用 Node.js SEA（Single Executable Application）打包为无需安装 Node.js 的独立二进制：
 
