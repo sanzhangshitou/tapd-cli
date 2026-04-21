@@ -2,19 +2,20 @@
   "name": "tapd-cli",
   "version": "2.1.0",
   "description": "TAPD OpenAPI CLI tool for TypeScript",
-  "main": "dist/tapd-cli.cjs",
+  "main": "skills/tapd-cli/scripts/tapd-cli.cjs",
   "type": "module",
   "bin": {
-    "tapd-cli": "dist/tapd-cli.cjs"
+    "tapd-cli": "skills/tapd-cli/scripts/tapd-cli.cjs"
   },
   "files": [
-    "dist/tapd-cli.cjs"
+    "skills/tapd-cli/scripts/tapd-cli.cjs",
+    "skills/tapd-cli/SKILL.md"
   ],
   "scripts": {
     "start": "tsx src/index.ts",
     "dev": "tsx watch src/index.ts",
     "build": "bash build.sh",
-    "build:bundle": "esbuild src/index.ts --bundle --platform=node --format=cjs --outfile=dist/tapd-cli.cjs --minify",
+    "build:bundle": "esbuild src/index.ts --bundle --platform=node --format=cjs --outfile=skills/tapd-cli/scripts/tapd-cli.cjs --minify",
     "prepublishOnly": "npm run build:bundle"
   },
   "publishConfig": {

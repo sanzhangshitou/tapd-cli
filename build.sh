@@ -6,11 +6,12 @@ set -e
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 echo "▶ 1/3  esbuild: 打包 TS → CJS bundle..."
+mkdir -p skills/tapd-cli/scripts
 ./node_modules/.bin/esbuild src/index.ts \
   --bundle \
   --platform=node \
   --format=cjs \
-  --outfile=dist/tapd-cli.cjs \
+  --outfile=skills/tapd-cli/scripts/tapd-cli.cjs \
   --minify
 
 echo "▶ 2/3  node SEA: 生成 blob..."
