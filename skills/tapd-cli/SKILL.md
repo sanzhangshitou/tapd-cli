@@ -9,10 +9,10 @@ allowed-tools: Bash,Read
 ## 命令格式
 
 ```bash
-node scripts/tapd-cli.cjs <实体> <子命令> [key=value ...]
+tapd-cli <实体> <子命令> [key=value ...]
 ```
 
-查看帮助：`node scripts/tapd-cli.cjs --help` / `node scripts/tapd-cli.cjs <实体> --help`
+查看帮助：`tapd-cli --help` / `tapd-cli <实体> --help`
 
 ## 环境变量
 
@@ -51,25 +51,25 @@ node scripts/tapd-cli.cjs <实体> <子命令> [key=value ...]
 
 ```bash
 # 评论 — 支持纯文本/Markdown/HTML，自动检测格式
-node scripts/tapd-cli.cjs comment add entry-type=bug entry-id=789 description="## 分析结果\n- **空指针**\n- 内存泄漏"
+tapd-cli comment add entry-type=bug entry-id=789 description="## 分析结果\n- **空指针**\n- 内存泄漏"
 
 # 回复评论（root-id + reply-id 必须同时提供）
-node scripts/tapd-cli.cjs comment add entry-type=stories entry-id=123456 root-id=100040 reply-id=100040 description="回复内容"
+tapd-cli comment add entry-type=stories entry-id=123456 root-id=100040 reply-id=100040 description="回复内容"
 
 # 需求 CRUD
-node scripts/tapd-cli.cjs story list status=规划中 limit=20
-node scripts/tapd-cli.cjs story add name="新功能" priority_label=High owner=user1
-node scripts/tapd-cli.cjs story update id=1149629175001000001 status=developing
+tapd-cli story list status=规划中 limit=20
+tapd-cli story add name="新功能" priority_label=High owner=user1
+tapd-cli story update id=1149629175001000001 status=developing
 
 # 缺陷 / 任务 — 同理
-node scripts/tapd-cli.cjs bug list status=new severity=fatal
-node scripts/tapd-cli.cjs task add name="开发任务" owner=user1
+tapd-cli bug list status=new severity=fatal
+tapd-cli task add name="开发任务" owner=user1
 
 # 附件上传（生成文件必须上传，用户无法访问本地文件系统）
-node scripts/tapd-cli.cjs attachment upload type=bug entry-id=789 file=/tmp/screenshot.png
+tapd-cli attachment upload type=bug entry-id=789 file=/tmp/screenshot.png
 
 # 测试用例批量创建
-node scripts/tapd-cli.cjs tcase batch-add names="用例1,用例2,用例3" category_id=456
+tapd-cli tcase batch-add names="用例1,用例2,用例3" category_id=456
 ```
 
 ## 关键规则
@@ -81,3 +81,10 @@ node scripts/tapd-cli.cjs tcase batch-add names="用例1,用例2,用例3" catego
 5. **生成文件必须上传**：用户无法访问本地文件系统
 6. **禁止泄露** Token、密钥等敏感信息
 7. **失败处理**：最多 2 次尝试，禁止反复重试
+
+## 安装
+如果 `tapd-cli` 命令不可用，可将脚本软链到系统 PATH（将 `<abs_path>` 替换为 skill 实际安装路径）：
+```bash
+ln -sf <abs_path>/skills/tapd-cli/scripts/tapd-cli.cjs /usr/bin/tapd-cli \
+  && chmod +x /usr/bin/tapd-cli
+```
