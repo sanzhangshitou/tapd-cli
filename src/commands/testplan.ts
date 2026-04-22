@@ -1,6 +1,7 @@
 import { Command } from 'commander'
 import { apiPost, apiGet } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
+import { env } from '../lib/env.js'
 
 export function registerTestplan(program: Command): void {
   const cmd = program.command('testplan').description(
@@ -25,7 +26,10 @@ export function registerTestplan(program: Command): void {
       const name = kv['name'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!name) { console.error('错误: 缺少 name'); process.exit(1) }
-      printJson(await apiPost('/test_plans', { workspace_id: workspaceId, name, ...passThrough(kv, ['name']) }))
+      const params: Record<string, string> = { workspace_id: workspaceId, name }
+      if (!kv['creator'] && env.defaultAuthor) params['creator'] = env.defaultAuthor
+      Object.assign(params, passThrough(kv, ['name']))
+      printJson(await apiPost('/test_plans', params))
     })
 
   cmd
@@ -192,11 +196,11 @@ export function registerTestplan(program: Command): void {
       const workspaceId = wsId(kv)
       const planId = kv['plan-id'] ?? kv['plan_id'] ?? ''
       const storyIds = kv['story-ids'] ?? kv['story_ids'] ?? ''
-      const creator = kv['creator'] ?? ''
+      const creator = kv['creator'] ?? env.defaultAuthor
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!planId) { console.error('错误: 缺少 plan-id'); process.exit(1) }
       if (!storyIds) { console.error('错误: 缺少 story-ids（逗号分隔，最多10条）'); process.exit(1) }
-      if (!creator) { console.error('错误: 缺少 creator'); process.exit(1) }
+      if (!creator) { console.error('错误: 缺少 creator（或设置 TAPD_NPC_ROLE）'); process.exit(1) }
       printJson(await apiPost('/test_plans/delete_story_relation', {
         workspace_id: workspaceId, plan_id: planId, story_ids: storyIds, creator,
       }))

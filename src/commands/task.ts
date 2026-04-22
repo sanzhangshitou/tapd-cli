@@ -1,6 +1,7 @@
 import { Command } from 'commander'
 import { apiPost, apiGet } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
+import { env } from '../lib/env.js'
 
 export function registerTask(program: Command): void {
   const cmd = program.command('task').description(
@@ -23,7 +24,11 @@ export function registerTask(program: Command): void {
       const name = kv['name'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!name) { console.error('错误: 缺少 name'); process.exit(1) }
-      printJson(await apiPost('/tasks', { workspace_id: workspaceId, name, ...passThrough(kv, ['name']) }))
+      const params: Record<string, string> = { workspace_id: workspaceId, name }
+      if (!kv['owner'] && env.defaultAuthor) params['owner'] = env.defaultAuthor
+      if (!kv['creator'] && env.defaultAuthor) params['creator'] = env.defaultAuthor
+      Object.assign(params, passThrough(kv, ['name']))
+      printJson(await apiPost('/tasks', params))
     })
 
   cmd

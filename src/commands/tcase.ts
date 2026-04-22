@@ -1,6 +1,7 @@
 import { Command } from 'commander'
 import { apiPost, apiGet, apiPostJson } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
+import { env } from '../lib/env.js'
 
 export function registerTcase(program: Command): void {
   const cmd = program.command('tcase').description(
@@ -24,7 +25,10 @@ export function registerTcase(program: Command): void {
       const name = kv['name'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!name) { console.error('错误: 缺少 name'); process.exit(1) }
-      printJson(await apiPost('/tcases', { workspace_id: workspaceId, name, ...passThrough(kv, ['name'], []) }))
+      const params: Record<string, string> = { workspace_id: workspaceId, name }
+      if (!kv['creator'] && env.defaultAuthor) params['creator'] = env.defaultAuthor
+      Object.assign(params, passThrough(kv, ['name'], []))
+      printJson(await apiPost('/tcases', params))
     })
 
   cmd
@@ -44,6 +48,7 @@ export function registerTcase(program: Command): void {
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!names) { console.error('错误: 缺少 names（逗号分隔）'); process.exit(1) }
       const common: Record<string, string> = {}
+      if (!kv['creator'] && env.defaultAuthor) common['creator'] = env.defaultAuthor
       for (const [k, v] of Object.entries(kv)) {
         if (!['workspaceid', 'workspace_id', 'names'].includes(k)) common[k] = v
       }
@@ -142,7 +147,10 @@ export function registerTcase(program: Command): void {
       const name = kv['name'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!name) { console.error('错误: 缺少 name'); process.exit(1) }
-      printJson(await apiPost('/tcase_categories', { workspace_id: workspaceId, name, ...passThrough(kv, ['name'], []) }))
+      const params: Record<string, string> = { workspace_id: workspaceId, name }
+      if (!kv['creator'] && env.defaultAuthor) params['creator'] = env.defaultAuthor
+      Object.assign(params, passThrough(kv, ['name'], []))
+      printJson(await apiPost('/tcase_categories', params))
     })
 
   cmd
@@ -244,11 +252,11 @@ export function registerTcase(program: Command): void {
       const workspaceId = wsId(kv)
       const testPlanId = kv['test-plan-id'] ?? kv['test_plan_id'] ?? ''
       const tcaseIds = kv['tcase-ids'] ?? kv['tcase_ids'] ?? ''
-      const creator = kv['creator'] ?? ''
+      const creator = kv['creator'] ?? env.defaultAuthor
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!testPlanId) { console.error('错误: 缺少 test-plan-id'); process.exit(1) }
       if (!tcaseIds) { console.error('错误: 缺少 tcase-ids（逗号分隔，最多10条）'); process.exit(1) }
-      if (!creator) { console.error('错误: 缺少 creator'); process.exit(1) }
+      if (!creator) { console.error('错误: 缺少 creator（或设置 TAPD_NPC_ROLE）'); process.exit(1) }
       printJson(await apiPost('/test_plans/create_tcase_relation', {
         workspace_id: workspaceId, test_plan_id: testPlanId, tcase_ids: tcaseIds, creator,
       }))
