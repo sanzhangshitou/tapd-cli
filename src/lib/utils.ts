@@ -77,7 +77,7 @@ export function passThrough(
   exclude: string[] = [],
   htmlFields: string[] = ['description'],
 ): Record<string, string> {
-  const skip = new Set(['workspaceid', 'workspace_id', ...exclude])
+  const skip = new Set(['workspaceid', 'workspace_id', 'all-fields', ...exclude])
   const result: Record<string, string> = {}
   for (const [k, v] of Object.entries(kv)) {
     if (skip.has(k)) continue
@@ -86,7 +86,63 @@ export function passThrough(
   return result
 }
 
-/** 打印 JSON 到 stdout */
+/**
+ * 过滤实体中值为空字符串的 custom_field_* 字段
+ */
+function filterEmptyCustomFields(obj: Record<string, unknown>): { filtered: Record<string, unknown>; removedCount: number } {
+  let removedCount = 0
+  const filtered = Object.fromEntries(
+    Object.entries(obj).filter(([key, val]) => {
+      if (!key.startsWith('custom_field')) return true
+      if (val === '') {
+        removedCount++
+        return false
+      }
+      return true
+    })
+  )
+  return { filtered, removedCount }
+}
+
+/**
+ * 递归处理 data 中的实体对象，过滤空 custom_field_*
+ * 支持结构：{ data: [ { Story: {...} } ] } 或 { data: { Story: {...} } }
+ */
+function processData(data: unknown): { result: unknown; totalRemoved: number } {
+  let totalRemoved = 0
+
+  function processObj(obj: unknown): unknown {
+    if (Array.isArray(obj)) return obj.map(processObj)
+    if (obj && typeof obj === 'object') {
+      const record = obj as Record<string, unknown>
+      // 直接是实体对象（含 custom_field_* 键）
+      if (Object.keys(record).some(k => k.startsWith('custom_field'))) {
+        const { filtered, removedCount } = filterEmptyCustomFields(record)
+        totalRemoved += removedCount
+        return filtered
+      }
+      // 包裹层（如 { Story: {...} }）
+      return Object.fromEntries(Object.entries(record).map(([k, v]) => [k, processObj(v)]))
+    }
+    return obj
+  }
+
+  const result = processObj(data)
+  return { result, totalRemoved }
+}
+
+/** 打印 JSON 到 stdout，自动过滤空字符串 custom_field_*，裁剪数量追加到顶层
+ *  传入 all-fields=1 参数时跳过过滤，输出完整数据
+ */
 export function printJson(data: unknown): void {
-  console.log(JSON.stringify(data, null, 2))
+  const allFields = process.argv.some(a => a === 'all-fields=1')
+  if (allFields) {
+    console.log(JSON.stringify(data, null, 2))
+    return
+  }
+  const { result, totalRemoved } = processData(data)
+  if (totalRemoved > 0 && result && typeof result === 'object' && !Array.isArray(result)) {
+    (result as Record<string, unknown>)['_omitted_custom_fields'] = `${totalRemoved} 个空字符串 custom_field_* 已省略，加 all-fields=1 查看完整数据`
+  }
+  console.log(JSON.stringify(result, null, 2))
 }
