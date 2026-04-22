@@ -125,7 +125,9 @@ export function registerComment(program: Command): void {
       }
       if (rootId) params['root_id'] = rootId
       if (replyId) params['reply_id'] = replyId
-      printJson(await apiPost('/comments', params))
+      const res = await apiPost('/comments', params) as { data?: { Comment?: { id?: string } } }
+      const commentId = res?.data?.Comment?.id ?? null
+      printJson({ ok: true, id: commentId })
     })
 
   cmd

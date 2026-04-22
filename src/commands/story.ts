@@ -28,7 +28,6 @@ export function registerStory(program: Command): void {
       if (!name) { console.error('错误: 缺少 name'); process.exit(1) }
       const params: Record<string, string> = { workspace_id: workspaceId, name }
       if (!kv['creator'] && env.defaultAuthor) params['creator'] = env.defaultAuthor
-      if (!kv['owner'] && env.defaultAuthor) params['owner'] = env.defaultAuthor
       Object.assign(params, passThrough(kv, ['name']))
       printJson(await apiPost('/stories', params))
     })

@@ -25,7 +25,6 @@ export function registerTask(program: Command): void {
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!name) { console.error('错误: 缺少 name'); process.exit(1) }
       const params: Record<string, string> = { workspace_id: workspaceId, name }
-      if (!kv['owner'] && env.defaultAuthor) params['owner'] = env.defaultAuthor
       if (!kv['creator'] && env.defaultAuthor) params['creator'] = env.defaultAuthor
       Object.assign(params, passThrough(kv, ['name']))
       printJson(await apiPost('/tasks', params))
