@@ -13,7 +13,7 @@ export function registerAttachment(program: Command): void {
     .description(
       '查询附件列表（GET /attachments）\n' +
       '必填: workspaceid\n' +
-      '可选: id  type  entry_id  filename  owner  limit(默认30)  page\n' +
+      '可选: id  entry_id  filename  owner  limit(默认30)  page\n' +
       '示例: tapd-cli attachment list workspaceid=123'
     )
     .action(async (rawArgs: string[]) => {

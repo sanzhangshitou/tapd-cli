@@ -45,7 +45,7 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID \
 | `tapd-cli task update id=xxx status=done` | 更新任务 |
 | `tapd-cli attachment upload type=bug entry-id=xxx file=路径` | 上传附件 |
 | `tapd-cli attachment upload-image type=bug entry-id=xxx file=路径` | 上传图片 |
-| `tapd-cli attachment list type=bug entry-id=xxx` | 列出附件 |
+| `tapd-cli attachment list entry-id=xxx` | 列出附件 |
 | `tapd-cli tcase list` | 列出测试用例 |
 | `tapd-cli tcase add name=标题 category_id=xxx` | 创建测试用例 |
 | `tapd-cli tcase batch-add names="用例1,用例2" category_id=xxx` | 批量创建测试用例 |

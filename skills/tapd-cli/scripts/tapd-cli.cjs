@@ -250,7 +250,7 @@ description \u652F\u6301\u4E09\u79CD\u683C\u5F0F\uFF08\u81EA\u52A8\u68C0\u6D4B\u
 \u53EF\u9009: entity_type  entity_id  owner  spentdate  is_delete
 \u793A\u4F8B: tapd-cli timesheet count workspaceid=123 owner=user1`).action(async t=>{let s=h(t),r=m(s);r||(console.error("\u9519\u8BEF: \u7F3A\u5C11 workspaceid"),process.exit(1)),u(await g("/timesheets/count",{workspace_id:r,...w(s)}))})}function $t(n){let e=n.command("attachment").description("\u9644\u4EF6\u7BA1\u7406\uFF08ListAttachments / GetAttachmentsByEntity / DownloadAttachment / UploadAttachment / UploadImage / GetImage\uFF09");e.command("list [args...]").description(`\u67E5\u8BE2\u9644\u4EF6\u5217\u8868\uFF08GET /attachments\uFF09
 \u5FC5\u586B: workspaceid
-\u53EF\u9009: id  type  entry_id  filename  owner  limit(\u9ED8\u8BA430)  page
+\u53EF\u9009: id  entry_id  filename  owner  limit(\u9ED8\u8BA430)  page
 \u793A\u4F8B: tapd-cli attachment list workspaceid=123`).action(async t=>{let s=h(t),r=m(s);r||(console.error("\u9519\u8BEF: \u7F3A\u5C11 workspaceid"),process.exit(1)),u(await g("/attachments",{workspace_id:r,...w(s)}))}),e.command("by-entity [args...]").description(`\u67E5\u8BE2\u6307\u5B9A\u4E1A\u52A1\u5BF9\u8C61\u4E0B\u7684\u9644\u4EF6\uFF08GET /attachments\uFF09
 \u5FC5\u586B: workspaceid  entry-id
 \u53EF\u9009: filename  owner  limit  page
