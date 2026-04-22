@@ -27,21 +27,19 @@ export function registerAttachment(program: Command): void {
     .command('by-entity [args...]')
     .description(
       '查询指定业务对象下的附件（GET /attachments）\n' +
-      '必填: workspaceid  type(bug/story/task/wiki)  entry-id\n' +
+      '必填: workspaceid  entry-id\n' +
       '可选: filename  owner  limit  page\n' +
-      '示例: tapd-cli attachment by-entity workspaceid=123 type=bug entry-id=456'
+      '示例: tapd-cli attachment by-entity workspaceid=123 entry-id=456'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
-      const type = kv['type'] ?? ''
       const entryId = kv['entry-id'] ?? kv['entry_id'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      if (!type) { console.error('错误: 缺少 type（bug/story/task/wiki）'); process.exit(1) }
       if (!entryId) { console.error('错误: 缺少 entry-id'); process.exit(1) }
       printJson(await apiGet('/attachments', {
-        workspace_id: workspaceId, type, entry_id: entryId,
-        ...passThrough(kv, ['type', 'entry-id', 'entry_id']),
+        workspace_id: workspaceId, entry_id: entryId,
+        ...passThrough(kv, ['entry-id', 'entry_id']),
       }))
     })
 
