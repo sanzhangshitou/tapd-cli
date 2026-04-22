@@ -23,7 +23,7 @@ TAPD OpenAPI 命令行工具，将 TAPD 平台的全量 OpenAPI 封装为 `tapd-
 
 ```bash
 # 克隆仓库
-git clone https://cnb-dev.woa.com/tapd.cn/npc/tapd-cli
+git clone https://cnb.cool/tapd.cn/skills/tapd-cli
 cd tapd-cli
 
 # 安装依赖
