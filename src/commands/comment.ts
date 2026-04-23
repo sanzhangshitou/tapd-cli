@@ -128,6 +128,9 @@ export function registerComment(program: Command): void {
       const res = await apiPost('/comments', params) as { data?: { Comment?: { id?: string } } }
       const commentId = res?.data?.Comment?.id ?? null
       printJson({ ok: true, id: commentId })
+      if (res['status'] === 1) {
+        console.log(`##[set-output comment=${description}]`)
+      }
     })
 
   cmd
