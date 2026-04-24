@@ -131,6 +131,7 @@ export function registerComment(program: Command): void {
       if (commentId) {
         console.log(`##[set-output comment=${description}]`)
       }
+      console.log("123")
     })
 
   cmd
