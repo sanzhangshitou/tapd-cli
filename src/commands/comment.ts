@@ -150,9 +150,10 @@ export function registerComment(program: Command): void {
       if (replyId) params['reply_id'] = replyId
       const res = await apiPost('/comments', params) as { data?: { Comment?: { id?: string } } }
       const commentId = res?.data?.Comment?.id ?? null
-      printJson({ ok: true, id: commentId })
       if (commentId) {
-        console.log(`##[set-output comment=${description}]`)
+        console.log("[COMMENT_CONTENT_START]")
+        console.log(`${description}`)
+        console.log("[COMMENT_CONTENT_END]")
       }
     })
 
