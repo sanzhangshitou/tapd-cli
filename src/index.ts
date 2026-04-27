@@ -95,7 +95,7 @@ program.hook('preAction', (_thisCommand, actionCommand) => {
     .map(([k, v]) => v === true ? `--${k}` : v === false ? `--no-${k}` : `--${k}=${v}`)
     .join(' ')
   const parts = [fullName, ...args, optsStr].filter(Boolean).join(' ')
-  process.stderr.write(`[tapd-cli] ▶ ${parts}\n`)
+  // process.stderr.write(`[tapd-cli] ▶ ${parts}\n`)
   ;(actionCommand as any).__startMs = Date.now()
 })
 
@@ -104,7 +104,7 @@ program.hook('postAction', (_thisCommand, actionCommand) => {
     ? `${actionCommand.parent?.name()} ${actionCommand.name()}`
     : actionCommand.name()
   const dur = Date.now() - ((actionCommand as any).__startMs ?? Date.now())
-  process.stderr.write(`[tapd-cli] ✅ ${fullName} 完成（${dur}ms）\n`)
+  // process.stderr.write(`[tapd-cli] ✅ ${fullName} 完成（${dur}ms）\n`)
 })
 
 // ─── 日志：记录命令 ───────────────────────────────────────────────────────────

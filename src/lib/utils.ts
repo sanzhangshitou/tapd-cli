@@ -28,13 +28,6 @@ export function wsId(kv: Record<string, string>): string {
 // Markdown 检测 & 转 HTML（使用 marked 库）
 // ============================================================
 
-/** 检测是否已经是 HTML */
-const HTML_TAG_RE = /&lt;|<(?:p|div|span|b|i|u|s|a|ul|ol|li|table|tr|td|th|pre|code|blockquote|br|hr|h[1-6]|img|strong|em)[\s>/]/i
-
-function isHtml(text: string): boolean {
-  return HTML_TAG_RE.test(text)
-}
-
 /** Markdown 特征正则 */
 const MD_PATTERNS = [
   /^#{1,6}\s/m, /^[-*+]\s/m, /^\d+\.\s/m, /^>\s/m, /```/m,
@@ -55,9 +48,6 @@ function isMarkdown(text: string): boolean {
 export function ensureHtml(text: string): string {
   const stripped = text.trim()
   if (!stripped) return ''
-
-  // 已经是 HTML
-  if (isHtml(stripped)) return stripped
 
   // Markdown → HTML（marked 同步模式）
   if (isMarkdown(stripped)) return (marked.parse(stripped) as string).trim()
