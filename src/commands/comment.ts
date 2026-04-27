@@ -3,6 +3,7 @@ import { apiPost, apiGet } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
 import { marked } from 'marked'
 import { env } from '../lib/env.js'
+import { writeFileSync } from 'fs'
 
 // ─── entry-type 自动适配映射 ─────────────────────────────────────────────────
 // 用户可能输入各种写法，统一归一化为 API 接受的值
@@ -140,10 +141,9 @@ export function registerComment(program: Command): void {
       if (replyId) params['reply_id'] = replyId
       const res = await apiPost('/comments', params) as { data?: { Comment?: { id?: string } } }
       const commentId = res?.data?.Comment?.id ?? null
+      printJson({ ok: true, id: commentId })
       if (commentId) {
-        console.log("[COMMENT_CONTENT_START]")
-        console.log(`${description}`)
-        console.log("[COMMENT_CONTENT_END]")
+        writeFileSync('/tmp/comment.log', `[COMMENT_CONTENT_START]\n${description}\n[COMMENT_CONTENT_END]\n`)
       }
     })
 
