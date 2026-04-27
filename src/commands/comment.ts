@@ -167,7 +167,7 @@ export function registerComment(program: Command): void {
       '示例: tapd-cli comment list workspaceid=123 entry-type=stories entry-id=456\n' +
       '      tapd-cli comment list workspaceid=123 entry-type=stories entry-id=456 --full'
     )
-    .option('--full', '输出完整 HTML description（默认只输出纯文本）')
+    .option('--full', '输出完整 HTML description（默认只输出纯文本）', false)
     .action(async (rawArgs: string[], opts: { full?: boolean }) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)

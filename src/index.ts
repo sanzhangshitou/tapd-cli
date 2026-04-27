@@ -84,6 +84,29 @@ const ACTION_FLAGS = new Set([
 
 const rawArgv = process.argv.map((arg, i) => (i >= 2 && ACTION_FLAGS.has(arg)) ? arg.slice(2) : arg)
 
+// ─── 中间件：每次命令执行前后打印固定日志 ─────────────────────────────────────
+program.hook('preAction', (_thisCommand, actionCommand) => {
+  const fullName = actionCommand.parent?.name() !== 'tapd-cli'
+    ? `${actionCommand.parent?.name()} ${actionCommand.name()}`
+    : actionCommand.name()
+  const args = actionCommand.args ?? []
+  const opts = actionCommand.optsWithGlobals() as Record<string, unknown>
+  const optsStr = Object.entries(opts)
+    .map(([k, v]) => v === true ? `--${k}` : v === false ? `--no-${k}` : `--${k}=${v}`)
+    .join(' ')
+  const parts = [fullName, ...args, optsStr].filter(Boolean).join(' ')
+  process.stderr.write(`[tapd-cli] ▶ ${parts}\n`)
+  ;(actionCommand as any).__startMs = Date.now()
+})
+
+program.hook('postAction', (_thisCommand, actionCommand) => {
+  const fullName = actionCommand.parent?.name() !== 'tapd-cli'
+    ? `${actionCommand.parent?.name()} ${actionCommand.name()}`
+    : actionCommand.name()
+  const dur = Date.now() - ((actionCommand as any).__startMs ?? Date.now())
+  process.stderr.write(`[tapd-cli] ✅ ${fullName} 完成（${dur}ms）\n`)
+})
+
 // ─── 日志：记录命令 ───────────────────────────────────────────────────────────
 const cmdArgs = rawArgv.slice(2)
 startLog(cmdArgs.filter(a => !a.includes('=')).join(' '), cmdArgs.filter(a => a.includes('=')))
