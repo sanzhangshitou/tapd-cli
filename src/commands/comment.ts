@@ -43,6 +43,29 @@ function normalizeEntryType(raw: string): string {
   process.exit(1)
 }
 
+/**
+ * 去除 HTML 标签，返回纯文本；null/undefined 原样返回
+ */
+function stripHtml(html: string | null | undefined): string | null | undefined {
+  if (html == null) return html
+  return html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').trim()
+}
+
+/**
+ * 处理评论列表响应，默认将 description 替换为纯文本；full=true 时保留原始 HTML
+ */
+function processCommentList(data: unknown, full: boolean): unknown {
+  if (full || !Array.isArray((data as any)?.data)) return data
+  const result = JSON.parse(JSON.stringify(data)) as { data: Array<{ Comment?: { description?: string | null } }> }
+  for (const item of result.data) {
+    if (item.Comment && item.Comment.description != null) {
+      item.Comment.description = stripHtml(item.Comment.description) ?? null
+    }
+  }
+  return result
+}
+
 export function registerComment(program: Command): void {
   const cmd = program.command('comment').description('评论管理（AddComment / ListComments / CountComments）')
 
@@ -131,7 +154,6 @@ export function registerComment(program: Command): void {
       if (commentId) {
         console.log(`##[set-output comment=${description}]`)
       }
-      console.log("123")
     })
 
   cmd
@@ -141,13 +163,17 @@ export function registerComment(program: Command): void {
       '必填: workspaceid\n' +
       '可选: id  entry-type  entry-id  author  root-id  reply-id\n' +
       '      created  modified  limit(默认30,最大200)  page  order  fields\n' +
-      '示例: tapd-cli comment list workspaceid=123 entry-type=stories entry-id=456'
+      '      --full  输出完整 HTML（默认只输出纯文本）\n' +
+      '示例: tapd-cli comment list workspaceid=123 entry-type=stories entry-id=456\n' +
+      '      tapd-cli comment list workspaceid=123 entry-type=stories entry-id=456 --full'
     )
-    .action(async (rawArgs: string[]) => {
+    .option('--full', '输出完整 HTML description（默认只输出纯文本）')
+    .action(async (rawArgs: string[], opts: { full?: boolean }) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/comments', { workspace_id: workspaceId, ...passThrough(kv) }))
+      const res = await apiGet('/comments', { workspace_id: workspaceId, ...passThrough(kv) })
+      printJson(processCommentList(res, !!opts.full))
     })
 
   cmd
