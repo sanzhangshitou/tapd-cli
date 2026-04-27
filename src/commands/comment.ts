@@ -1,6 +1,7 @@
 import { Command } from 'commander'
 import { apiPost, apiGet } from '../lib/http.js'
-import { parseKV, wsId, ensureHtml, passThrough, printJson } from '../lib/utils.js'
+import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
+import { marked } from 'marked'
 import { env } from '../lib/env.js'
 
 // ─── entry-type 自动适配映射 ─────────────────────────────────────────────────
@@ -80,28 +81,17 @@ export function registerComment(program: Command): void {
       '  bug        缺陷评论（别名: bugs, 缺陷）\n' +
       '  bug_remark 缺陷备注（别名: bug-remark, bugremark）\n' +
       '  tasks      任务评论（别名: task, 任务）\n\n' +
-      'description 支持三种格式（自动检测，无需手动指定）：\n' +
-      '  • HTML      — 直接使用，如 "<p>内容</p>"\n' +
-      '  • Markdown  — 自动转为 HTML（支持标题/列表/表格/代码块/加粗等）\n' +
-      '  • 纯文本    — 自动包裹 <p> 标签\n\n' +
+      'description 使用 Markdown 格式（自动转为 HTML）：\n' +
+      '  支持标题、列表、表格、代码块、加粗、引用等\n\n' +
       '回复评论: root-id + reply-id 需同时提供\n' +
       '  • 回复根评论: root-id = reply-id = 被回复评论 ID\n' +
       '  • 回复子评论: root-id = 线程根评论 ID, reply-id = 被回复评论 ID\n\n' +
       '示例:\n' +
-      '  # 1. 添加简单评论\n' +
       '  tapd-cli comment add workspaceid=123 entry-type=stories entry-id=456 \\\n' +
-      '          description="<p>这是一条评论</p>"\n\n' +
-      '  # 2. 使用 Markdown（自动转 HTML）\n' +
-      '  tapd-cli comment add workspaceid=123 entry-type=bug entry-id=789 \\\n' +
       '          description="## 分析结果\n' +
       '  - 问题1: 空指针\n' +
       '  - 问题2: 内存泄漏\n' +
-      '  > **结论**: 需要修复"\n\n' +
-      '  # 3. 回复评论\n' +
-      '  tapd-cli comment add workspaceid=123 entry-type=stories entry-id=456 \\\n' +
-      '          root-id=100040 reply-id=100040 description="<p>同意</p>"\n\n' +
-      '  # 4. 纯文本（自动包裹 <p>）\n' +
-      '  tapd-cli comment add entry-type=task entry-id=789 description="已完成修复"'
+      '  > **结论**: 需要修复"'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
@@ -141,10 +131,10 @@ export function registerComment(program: Command): void {
         process.exit(1)
       }
 
-      // 构建请求参数（description 自动检测 Markdown/HTML/纯文本）
+      // 构建请求参数（description 固定 Markdown → HTML）
       const params: Record<string, string> = {
         workspace_id: workspaceId, entry_type: entryType, entry_id: entryId,
-        author, description: ensureHtml(description),
+        author, description: (marked.parse(description) as string).trim(),
       }
       if (rootId) params['root_id'] = rootId
       if (replyId) params['reply_id'] = replyId
