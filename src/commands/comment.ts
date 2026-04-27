@@ -3,7 +3,7 @@ import { apiPost, apiGet } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
 import { marked } from 'marked'
 import { env } from '../lib/env.js'
-import { writeFileSync } from 'fs'
+import { writeFileSync, readFileSync } from 'fs'
 
 // ─── entry-type 自动适配映射 ─────────────────────────────────────────────────
 // 用户可能输入各种写法，统一归一化为 API 接受的值
@@ -144,6 +144,8 @@ export function registerComment(program: Command): void {
       printJson({ ok: true, id: commentId })
       if (commentId) {
         writeFileSync('/tmp/comment.log', `[COMMENT_CONTENT_START]\n${description}\n[COMMENT_CONTENT_END]\n`)
+        console.log('已写入 /tmp/comment.log')
+        console.log(readFileSync('/tmp/comment.log', 'utf-8'))
       }
     })
 
