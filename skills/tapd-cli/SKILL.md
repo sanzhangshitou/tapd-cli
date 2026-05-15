@@ -101,6 +101,17 @@ tapd-cli <实体> <子命令> [key=value ...]
 | `TAPD_USER_NAME` | 否 | 触发操作的用户名 |
 | `TAPD_CONTEXT` | 否 | 当前上下文链接或描述 |
 
+## 测试环境（tapd.cn 生产）
+
+可直接用于调试 import-xmind 等命令：
+
+```bash
+TAPD_API_ENDPOINT=https://api.tapd.cn
+TAPD_TOKEN=958a698d5da84548a9a67b9e4bc8527a53160ef6
+TAPD_WORKSPACE_IDS=62132937   # chunlinle 测试项目，已开通测试管理权限
+TAPD_NPC_ROLE=chunlinle
+```
+
 ## 规则
 - 优先使用快捷命令，不满足时再 `--help` 逐步查找
 - 使用非快捷命令时，必须先 `--help` 获取帮助，禁止猜测参数
