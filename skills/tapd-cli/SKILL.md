@@ -49,6 +49,7 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID \
 | `tapd-cli tcase list` | 列出测试用例 |
 | `tapd-cli tcase add name=标题 category_id=xxx` | 创建测试用例 |
 | `tapd-cli tcase batch-add names="用例1,用例2" category_id=xxx` | 批量创建测试用例 |
+| `tapd-cli tcase import-xmind file=路径 creator=用户名` | 从 .xmind 文件导入测试用例（自动创建多级目录） |
 | `tapd-cli user info` | 查询当前用户信息 |
 | `tapd-cli user workspaces` | 列出项目成员 |
 
@@ -81,7 +82,7 @@ tapd-cli <实体> <子命令> [key=value ...]
 | `timesheet` | add / list / update / count |
 | `attachment` | list / by-entity / download / upload / upload-image / upload-image-base64 / get-image |
 | `document` | download |
-| `tcase` | add / batch-add / list / update / count / fields / categories / add-category / story-by-tcase |
+| `tcase` | add / batch-add / list / update / count / fields / categories / add-category / story-by-tcase / **import-xmind** |
 | `testplan` | add / list / update / count / details / progress / tcases / bugs / stories / link-story |
 
 ## 环境变量
