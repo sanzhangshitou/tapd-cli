@@ -77,14 +77,14 @@ export function passThrough(
 }
 
 /**
- * 过滤实体中值为空字符串的 custom_field_* 字段
+ * 过滤实体中值为空字符串或 null 的 custom_field_* 字段
  */
 function filterEmptyCustomFields(obj: Record<string, unknown>): { filtered: Record<string, unknown>; removedCount: number } {
   let removedCount = 0
   const filtered = Object.fromEntries(
     Object.entries(obj).filter(([key, val]) => {
       if (!key.startsWith('custom_field')) return true
-      if (val === '') {
+      if (val === '' || val === null) {
         removedCount++
         return false
       }
@@ -132,7 +132,7 @@ export function printJson(data: unknown): void {
   }
   const { result, totalRemoved } = processData(data)
   if (totalRemoved > 0 && result && typeof result === 'object' && !Array.isArray(result)) {
-    (result as Record<string, unknown>)['_omitted_custom_fields'] = `${totalRemoved} 个空字符串 custom_field_* 已省略，加 all-fields=1 查看完整数据`
+    (result as Record<string, unknown>)['_omitted_custom_fields'] = `${totalRemoved} 个空/null custom_field_* 已省略，加 all-fields=1 查看完整数据`
   }
   console.log(JSON.stringify(result, null, 2))
 }
