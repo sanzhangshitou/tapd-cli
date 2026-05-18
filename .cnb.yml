@@ -10,7 +10,7 @@ main:
           script: |
             echo "=== env check ==="
             echo "TAPD_API_ENDPOINT=$TAPD_API_ENDPOINT"
-            echo "TAPD_TOKEN=${TAPD_TOKEN:0:8}..."
+            echo "TAPD_TOKEN=$(echo $TAPD_TOKEN | cut -c1-8)..."
             echo "WS=$WS"
             echo "TAPD_WORKSPACE_IDS=$TAPD_WORKSPACE_IDS"
             echo "================="
