@@ -18,7 +18,7 @@
 ## 测试环境 TAPD 环境变量
 ```bash
 TAPD_API_ENDPOINT=https://apiv2.wolfcloud.woa.com
-TAPD_TOKEN=def1e77d43e2f80d61c03cca083865b1e66e47da 
+TAPD_TOKEN=<从私有密钥仓库获取>
 TAPD_WORKSPACE_IDS=49629175
 TAPD_NPC_ROLE=AI智多星·小拓 (Alpha)
 TAPD_USER_NAME=chunlinle
