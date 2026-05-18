@@ -1,22 +1,13 @@
 main:
   push:
-    - stages:
-        - name: Build
-          script: |
-            node_modules/esbuild/bin/esbuild src/index.ts \
-              --bundle \
-              --platform=node \
-              --format=cjs \
-              --outfile=skills/tapd-cli/scripts/tapd-cli.cjs \
-              --minify
-            echo "✅ Build OK"
-
+    - docker:
+        image: node:20
+        volumes:
+          - ./node_modules
+      stages:
         - name: Test
+          imports: https://cnb.cool/tapd.cn/skills/tapd-cli-secret/-/blob/main/wolfcloud.env.yml
           script: |
-            export TAPD_API_ENDPOINT=https://apiv2.wolfcloud.woa.com
-            export TAPD_TOKEN=a7cb2c95ac0ba3fcab0c1d0fa9cc929dabc5d7e7
-            export TAPD_WORKSPACE_IDS=46538771
-            export WS=46538771
             export NODE=$(which node)
             export CLI=skills/tapd-cli/scripts/tapd-cli.cjs
             bash src/tests/run-all.sh
