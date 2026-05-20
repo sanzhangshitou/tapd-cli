@@ -129,7 +129,7 @@ export function registerTestplan(program: Command): void {
       const id = kv['id'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!id) { console.error('错误: 缺少 id（测试计划ID）'); process.exit(1) }
-      printJson(await apiGet('/test_plans/get_test_plan_tcase', { workspace_id: workspaceId, id, ...passThrough(kv, ['id']) }))
+      printJson(await apiGet('/test_plans/get_test_plan_tcase', { workspace_id: workspaceId, test_plan_id: id, ...passThrough(kv, ['id']) }))
     })
 
   cmd
@@ -161,7 +161,7 @@ export function registerTestplan(program: Command): void {
       const id = kv['id'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!id) { console.error('错误: 缺少 id（测试计划ID）'); process.exit(1) }
-      printJson(await apiGet('/test_plans/get_relative_stories', { workspace_id: workspaceId, id }))
+      printJson(await apiGet('/test_plans/get_relative_stories', { workspace_id: workspaceId, test_plan_id: id }))
     })
 
   cmd
@@ -180,7 +180,7 @@ export function registerTestplan(program: Command): void {
       if (!id) { console.error('错误: 缺少 id（测试计划ID）'); process.exit(1) }
       if (!storyId) { console.error('错误: 缺少 story-id'); process.exit(1) }
       printJson(await apiPost('/test_plans/create_story_relation', {
-        workspace_id: workspaceId, id, story_id: storyId,
+        workspace_id: workspaceId, plan_id: id, story_id: storyId,
       }))
     })
 
