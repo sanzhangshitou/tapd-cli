@@ -168,19 +168,21 @@ export function registerTestplan(program: Command): void {
     .command('link-story [args...]')
     .description(
       '创建测试计划与需求的关联关系（POST /test_plans/create_story_relation）\n' +
-      '必填: workspaceid  id(测试计划ID)  story-id(逗号分隔，支持多个)\n' +
-      '示例: tapd-cli testplan link-story workspaceid=123 id=456 story-id=789,790'
+      '必填: workspaceid  id(测试计划ID)  story-id(逗号分隔，支持多个)  creator\n' +
+      '示例: tapd-cli testplan link-story workspaceid=123 id=456 story-id=789,790 creator=user1'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       const id = kv['id'] ?? ''
       const storyId = kv['story-id'] ?? kv['story_id'] ?? ''
+      const creator = kv['creator'] ?? env.defaultAuthor
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!id) { console.error('错误: 缺少 id（测试计划ID）'); process.exit(1) }
       if (!storyId) { console.error('错误: 缺少 story-id'); process.exit(1) }
+      if (!creator) { console.error('错误: 缺少 creator（或设置 TAPD_NPC_ROLE）'); process.exit(1) }
       printJson(await apiPost('/test_plans/create_story_relation', {
-        workspace_id: workspaceId, plan_id: id, story_ids: storyId,
+        workspace_id: workspaceId, plan_id: id, story_ids: storyId, creator,
       }))
     })
 

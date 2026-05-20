@@ -14,12 +14,12 @@ TP_ID=$(echo "$TP_JSON" | extract_json | first_id) || true
 echo "testplan add → id=$TP_ID"
 echo "---"
 
-run_soft "testplan update"     testplan update     workspaceid="$WS" id="$TP_ID" name="[CI烟测] plan-updated"
-run_soft "testplan progress"   testplan progress   workspaceid="$WS" id="$TP_ID"
-run_soft "testplan tcases"     testplan tcases     workspaceid="$WS" id="$TP_ID"
-run_soft "testplan bugs"       testplan bugs       workspaceid="$WS" id="$TP_ID"
-run_soft "testplan stories"    testplan stories    workspaceid="$WS" id="$TP_ID"
-run_soft "testplan link-story" testplan link-story workspaceid="$WS" id="$TP_ID" story-id="$STORY_ID"
+run      "testplan update"     testplan update     workspaceid="$WS" id="$TP_ID" name="[CI烟测] plan-updated"
+run      "testplan progress"   testplan progress   workspaceid="$WS" id="$TP_ID"
+run      "testplan tcases"     testplan tcases     workspaceid="$WS" id="$TP_ID"
+run      "testplan bugs"       testplan bugs       workspaceid="$WS" id="$TP_ID"
+run      "testplan stories"    testplan stories    workspaceid="$WS" id="$TP_ID"
+run      "testplan link-story" testplan link-story workspaceid="$WS" id="$TP_ID" story-id="$STORY_ID" creator="$AUTHOR"
 
 if [ -n "$ITER_ID" ]; then
   run_soft "testplan by-iteration" testplan by-iteration workspaceid="$WS" iteration-id="$ITER_ID"
