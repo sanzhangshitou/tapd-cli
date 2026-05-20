@@ -25,8 +25,8 @@ source "$DIR/modules/comment.sh"     # 依赖: STORY_ID  输出: COMMENT_ID
 source "$DIR/modules/iteration.sh"   # 输出: ITER_ID
 source "$DIR/modules/wiki.sh"        # 输出: WIKI_ID
 source "$DIR/modules/timesheet.sh"   # 依赖: STORY_ID  输出: TSHEET_ID
-source "$DIR/modules/tcase.sh"       # 输出: TCASE_ID CAT_ID
 source "$DIR/modules/testplan.sh"    # 依赖: STORY_ID ITER_ID  输出: TP_ID
+source "$DIR/modules/tcase.sh"       # 依赖: TP_ID  输出: TCASE_ID CAT_ID
 source "$DIR/modules/attachment.sh"  # 依赖: STORY_ID
 
 echo ""

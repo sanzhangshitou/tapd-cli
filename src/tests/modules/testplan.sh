@@ -6,19 +6,17 @@ run "testplan list"  testplan list  workspaceid="$WS" limit=3
 run "testplan count" testplan count workspaceid="$WS"
 run "testplan fields" testplan fields workspaceid="$WS"
 
-TP_JSON=$("$NODE" "$CLI" testplan add workspaceid="$WS" \
-  name="[CI烟测] plan-$(date +%s)" creator="$AUTHOR" 2>/dev/null) || true
-echo "$TP_JSON"
-TP_ID=$(echo "$TP_JSON" | extract_json | first_id) || true
-echo "testplan add → id=$TP_ID"
-echo "---"
+TP_ID=$(create_and_get_id "testplan add" \
+  testplan add workspaceid="$WS" name="[CI烟测] plan-$(date +%s)" creator="$AUTHOR")
 
-run      "testplan update"     testplan update     workspaceid="$WS" id="$TP_ID" name="[CI烟测] plan-updated"
-run      "testplan progress"   testplan progress   workspaceid="$WS" id="$TP_ID"
-run      "testplan tcases"     testplan tcases     workspaceid="$WS" id="$TP_ID"
-run      "testplan bugs"       testplan bugs       workspaceid="$WS" id="$TP_ID"
-run      "testplan stories"    testplan stories    workspaceid="$WS" id="$TP_ID"
-run      "testplan link-story" testplan link-story workspaceid="$WS" id="$TP_ID" story-id="$STORY_ID" creator="$AUTHOR"
+run "testplan update"      testplan update   workspaceid="$WS" id="$TP_ID" name="[CI烟测] plan-updated"
+run "testplan details"     testplan details  workspaceid="$WS" id="$TP_ID"
+run "testplan progress"    testplan progress workspaceid="$WS" id="$TP_ID"
+run "testplan tcases"      testplan tcases   workspaceid="$WS" id="$TP_ID"
+run "testplan bugs"        testplan bugs     workspaceid="$WS" id="$TP_ID"
+run "testplan stories"     testplan stories  workspaceid="$WS" id="$TP_ID"
+run "testplan link-story"  testplan link-story   workspaceid="$WS" id="$TP_ID" story-id="$STORY_ID" creator="$AUTHOR"
+run "testplan unlink-story" testplan unlink-story workspaceid="$WS" plan-id="$TP_ID" story-ids="$STORY_ID" creator="$AUTHOR"
 
 if [ -n "$ITER_ID" ]; then
   run "testplan by-iteration" testplan by-iteration workspaceid="$WS" iteration-id="$ITER_ID"
