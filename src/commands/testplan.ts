@@ -168,8 +168,8 @@ export function registerTestplan(program: Command): void {
     .command('link-story [args...]')
     .description(
       '创建测试计划与需求的关联关系（POST /test_plans/create_story_relation）\n' +
-      '必填: workspaceid  id(测试计划ID)  story-id\n' +
-      '示例: tapd-cli testplan link-story workspaceid=123 id=456 story-id=789'
+      '必填: workspaceid  id(测试计划ID)  story-id(逗号分隔，支持多个)\n' +
+      '示例: tapd-cli testplan link-story workspaceid=123 id=456 story-id=789,790'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
@@ -180,7 +180,7 @@ export function registerTestplan(program: Command): void {
       if (!id) { console.error('错误: 缺少 id（测试计划ID）'); process.exit(1) }
       if (!storyId) { console.error('错误: 缺少 story-id'); process.exit(1) }
       printJson(await apiPost('/test_plans/create_story_relation', {
-        workspace_id: workspaceId, plan_id: id, story_id: storyId,
+        workspace_id: workspaceId, plan_id: id, story_ids: storyId,
       }))
     })
 
