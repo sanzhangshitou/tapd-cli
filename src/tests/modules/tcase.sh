@@ -8,9 +8,8 @@ run "tcase fields"         tcase fields         workspaceid="$WS"
 run "tcase categories"     tcase categories     workspaceid="$WS" limit=3
 run "tcase category-count" tcase category-count workspaceid="$WS"
 
-# count-by-category 和 custom-fields 在部分 workspace 可能无权限
-run_soft "tcase count-by-category" tcase count-by-category workspaceid="$WS"
-run_soft "tcase custom-fields"     tcase custom-fields     workspaceid="$WS"
+run "tcase count-by-category" tcase count-by-category workspaceid="$WS"
+run "tcase custom-fields"     tcase custom-fields     workspaceid="$WS"
 
 CAT_ID=$(create_and_get_id "tcase add-category" \
   tcase add-category workspaceid="$WS" name="[CI烟测] cat-$(date +%s)" creator="$AUTHOR")

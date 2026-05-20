@@ -10,14 +10,6 @@ run() {
   echo "---"
 }
 
-# 执行命令，失败时打印警告并继续（不中断）
-run_soft() {
-  local desc="$1"; shift
-  echo "▶ $desc"
-  "$NODE" "$CLI" "$@" || echo "⚠️  $desc 返回非0，跳过"
-  echo "---"
-}
-
 # 从 CLI JSON 输出提取新建记录的 id
 # 支持 {data:{Story:{id}}} / {data:[{Story:{id}}]} / {id} 等格式
 first_id() {
