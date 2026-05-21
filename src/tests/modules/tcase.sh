@@ -32,8 +32,9 @@ run "tcase result"           tcase result           workspaceid="$WS" test-plan-
 run "tcase remove-from-plan" tcase remove-from-plan workspaceid="$WS" test-plan-id="$TP_ID" tcase-id="$TCASE_ID"
 
 [ -n "$STORY_ID" ] || { echo "❌ tcase: STORY_ID 未设置" >&2; exit 1; }
-# TODO: unlink-story 需要 tcase_instance（用例在计划内且与story三方关联），前置条件复杂，待确认后启用
-# run "tcase unlink-story" tcase unlink-story workspaceid="$WS" test-plan-id="$TP_ID" tcase-id="$TCASE_ID" story-id="$STORY_ID"
+# 先建立 story↔tcase 关联，作为 unlink-story 的前置条件
+run "story add-tcase" story add-tcase workspaceid="$WS" story-id="$STORY_ID" tcase-id="$TCASE_ID"
+run "tcase unlink-story" tcase unlink-story workspaceid="$WS" test-plan-id="$TP_ID" tcase-id="$TCASE_ID" story-id="$STORY_ID"
 
 run "tcase import-xmind" tcase import-xmind workspaceid="$WS" \
   file="$DIR/assets/test.xmind" creator="$AUTHOR"
