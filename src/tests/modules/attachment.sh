@@ -5,7 +5,6 @@ echo "### attachment"
 run "attachment list"      attachment list      workspaceid="$WS" limit=3
 run "attachment by-entity" attachment by-entity workspaceid="$WS" entry-id="$STORY_ID"
 
-# 测试用图片（项目内置）
 ASSET_PNG="$DIR/assets/tapd-logo.png"
 
 # upload-image → 获取 image_path → get-image
@@ -17,19 +16,14 @@ IMAGE_PATH=$(echo "$IMG_JSON" | "$NODE" -e "
 ")
 echo "✅ attachment upload-image → image_path=$IMAGE_PATH"
 echo "---"
-
-if [ -n "$IMAGE_PATH" ]; then
-  run "attachment get-image" attachment get-image workspaceid="$WS" image-path="$IMAGE_PATH"
-else
-  echo "▶ attachment get-image [SKIP - upload-image 未返回 image_path]"
-  echo "---"
-fi
+[ -n "$IMAGE_PATH" ] || { echo "❌ attachment upload-image 未返回 image_path" >&2; exit 1; }
+run "attachment get-image" attachment get-image workspaceid="$WS" image-path="$IMAGE_PATH"
 
 # upload-image-base64
 run "attachment upload-image-base64" attachment upload-image-base64 workspaceid="$WS" \
   base64-data="$(base64 -w0 "$ASSET_PNG")" type=story_custom_field entry-id="$STORY_ID"
 
-# upload attachment → 获取 attachment_id → download
+# upload → 获取 attachment_id → download
 ATT_JSON=$("$NODE" "$CLI" attachment upload workspaceid="$WS" \
   file="$ASSET_PNG" type=story entry-id="$STORY_ID" 2>/dev/null)
 echo "$ATT_JSON"
@@ -42,10 +36,9 @@ ATT_ID=$(echo "$ATT_JSON" | "$NODE" -e "
 ")
 echo "✅ attachment upload → id=$ATT_ID"
 echo "---"
+[ -n "$ATT_ID" ] || { echo "❌ attachment upload 未返回 attachment id" >&2; exit 1; }
+run "attachment download" attachment download workspaceid="$WS" id="$ATT_ID"
 
-if [ -n "$ATT_ID" ]; then
-  run "attachment download" attachment download workspaceid="$WS" id="$ATT_ID"
-else
-  echo "▶ attachment download [SKIP - upload 未返回 attachment id]"
-  echo "---"
-fi
+# document list
+echo "### document"
+run "document list" document list workspaceid="$WS" limit=3

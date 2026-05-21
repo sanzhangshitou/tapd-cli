@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 公共工具函数，被各模块脚本 source
 
-# 执行命令并打印结果，失败则退出（set -e 生效）
+# 执行命令并打印结果，失败则退出
 run() {
   local desc="$1"; shift
   echo "▶ $desc"

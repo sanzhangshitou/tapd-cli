@@ -149,21 +149,20 @@ export function registerAttachment(program: Command): void {
 }
 
 export function registerDocument(program: Command): void {
-  const cmd = program.command('document').description('文档管理（DownloadDocument）')
+  const cmd = program.command('document').description('文档管理（ListDocuments）')
 
   cmd
-    .command('download [args...]')
+    .command('list [args...]')
     .description(
-      '获取文档下载链接（GET /documents/down）\n' +
-      '必填: workspaceid  id\n' +
-      '示例: tapd-cli document download workspaceid=123 id=456'
+      '查询文档列表（GET /documents/get_workspace_documents）\n' +
+      '必填: workspaceid\n' +
+      '可选: limit  page\n' +
+      '示例: tapd-cli document list workspaceid=123'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
-      const id = kv['id'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      if (!id) { console.error('错误: 缺少 id（文档ID）'); process.exit(1) }
-      printJson(await apiGet('/documents/down', { workspace_id: workspaceId, id }))
+      printJson(await apiGet('/documents/get_workspace_documents', { workspace_id: workspaceId, ...passThrough(kv) }))
     })
 }
