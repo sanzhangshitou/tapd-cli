@@ -6,7 +6,7 @@ import { env } from '../lib/env.js'
 export function registerStory(program: Command): void {
   const cmd = program.command('story').description(
     '需求管理（AddStory / ListStories / UpdateStory / CountStories / ' +
-    'GetStoryFieldsInfo / GetRelatedBugs / AddStoryLinkRelations）'
+    'GetStoryFieldsInfo / GetRelatedBugs / GetStoryTcase / AddStoryLinkRelations）'
   )
 
   cmd
@@ -134,6 +134,27 @@ export function registerStory(program: Command): void {
       printJson(await apiPost('/stories/add_story_link_relations', {
         workspace_id: workspaceId, src_story_id: srcId, target_story_id: targetId,
       }))
+    })
+
+  cmd
+    .command('get-tcase [args...]')
+    .description(
+      '获取需求关联的测试用例（GET /stories/get_story_tcase）\n' +
+      '必填: workspaceid  story-id\n' +
+      '可选: include-test-plan(1/0，默认1，是否包含测试计划信息)\n' +
+      '返回: TestPlanStoryTcaseRelation 数组（含 tcase_id, test_plan_id, story_id, creator, created）\n' +
+      '示例: tapd-cli story get-tcase workspaceid=123 story-id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const storyId = kv['story-id'] ?? kv['story_id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!storyId) { console.error('错误: 缺少 story-id'); process.exit(1) }
+      const params: Record<string, string> = { workspace_id: workspaceId, story_id: storyId }
+      const includeTestPlan = kv['include-test-plan'] ?? kv['include_test_plan']
+      if (includeTestPlan) params['include_test_plan'] = includeTestPlan
+      printJson(await apiGet('/stories/get_story_tcase', params))
     })
 
   cmd

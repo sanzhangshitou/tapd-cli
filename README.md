@@ -6,7 +6,7 @@ TAPD OpenAPI 命令行工具，将 TAPD 平台的全量 OpenAPI 封装为 `tapd-
 
 | 实体 | 支持操作 |
 |------|---------|
-| `story`      | add / list / update / count / fields / related-bugs / link |
+| `story`      | add / list / update / count / fields / related-bugs / link / get-tcase / add-tcase |
 | `bug`        | add / list / update / count / fields / link-tcase |
 | `task`       | add / list / update / count |
 | `comment`    | add / list / count |
