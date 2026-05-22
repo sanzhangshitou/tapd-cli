@@ -239,4 +239,39 @@ export function registerBug(program: Command): void {
         workspace_id: workspaceId, src_bug_id: srcId, target_bug_id: targetId,
       }))
     })
+
+  cmd
+    .command('all-links [args...]')
+    .description(
+      '获取缺陷与其它缺陷的所有关联关系（GET /bugs/get_bug_all_link_relations）\n' +
+      '必填: workspaceid  bug-id\n' +
+      '示例: tapd-cli bug all-links workspaceid=123 bug-id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const bugId = kv['bug-id'] ?? kv['bug_id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!bugId) { console.error('错误: 缺少 bug-id'); process.exit(1) }
+      printJson(await apiGet('/bugs/get_bug_all_link_relations', { workspace_id: workspaceId, bug_id: bugId }))
+    })
+
+  cmd
+    .command('batch-update [args...]')
+    .description(
+      '批量更新缺陷（POST /bugs/batch_update）\n' +
+      '必填: workspaceid  ids(逗号分隔的缺陷ID)\n' +
+      '可选: current_owner  status  priority_label  severity  iteration_id  current_user\n' +
+      '示例: tapd-cli bug batch-update workspaceid=123 ids=456,789 status=resolved current_user=user1'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const ids = kv['ids'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!ids) { console.error('错误: 缺少 ids（逗号分隔）'); process.exit(1) }
+      const params: Record<string, string> = { workspace_id: workspaceId, id: ids }
+      Object.assign(params, passThrough(kv, ['ids']))
+      printJson(await apiPost('/bugs/batch_update', params))
+    })
 }

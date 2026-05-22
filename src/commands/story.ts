@@ -321,4 +321,39 @@ export function registerStory(program: Command): void {
         workspace_id: workspaceId, story_id: storyId, bug_id: bugId,
       }))
     })
+
+  cmd
+    .command('all-links [args...]')
+    .description(
+      '获取需求与其它需求的所有关联关系（GET /stories/get_story_all_link_relations）\n' +
+      '必填: workspaceid  story-id\n' +
+      '示例: tapd-cli story all-links workspaceid=123 story-id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const storyId = kv['story-id'] ?? kv['story_id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!storyId) { console.error('错误: 缺少 story-id'); process.exit(1) }
+      printJson(await apiGet('/stories/get_story_all_link_relations', { workspace_id: workspaceId, story_id: storyId }))
+    })
+
+  cmd
+    .command('batch-update [args...]')
+    .description(
+      '批量更新需求（POST /stories/batch_update）\n' +
+      '必填: workspaceid  ids(逗号分隔的需求ID)\n' +
+      '可选: owner  status  v_status  priority_label  iteration_id  current_user\n' +
+      '示例: tapd-cli story batch-update workspaceid=123 ids=456,789 status=developing current_user=user1'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const ids = kv['ids'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!ids) { console.error('错误: 缺少 ids（逗号分隔）'); process.exit(1) }
+      const params: Record<string, string> = { workspace_id: workspaceId, id: ids }
+      Object.assign(params, passThrough(kv, ['ids']))
+      printJson(await apiPost('/stories/batch_update', params))
+    })
 }
