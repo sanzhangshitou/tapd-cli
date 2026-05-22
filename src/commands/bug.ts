@@ -4,7 +4,8 @@ import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
 
 export function registerBug(program: Command): void {
   const cmd = program.command('bug').description(
-    '缺陷管理（AddBug / ListBugs / UpdateBug / CountBugs / GetBugFieldsInfo）'
+    '缺陷管理（AddBug / ListBugs / UpdateBug / CountBugs / GetFields / ' +
+    'Changes / CustomFields / Copy / LinkBug / RelatedStories / LinkTcase）'
   )
 
   cmd
@@ -112,5 +113,130 @@ export function registerBug(program: Command): void {
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!bugId) { console.error('错误: 缺少 bug-id'); process.exit(1) }
       printJson(await apiGet('/tcases/get_bug_link_tcase', { workspace_id: workspaceId, bug_id: bugId }))
+    })
+
+  cmd
+    .command('changes [args...]')
+    .description(
+      '获取缺陷变更历史（GET /bug_changes）\n' +
+      '必填: workspaceid  (bug-id 或 created 二选一)\n' +
+      '可选: bug-id  created(YYYY-MM-DD)  author  field  limit(默认30,最大200)  page  order  fields\n' +
+      '示例: tapd-cli bug changes workspaceid=123 bug-id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      const params: Record<string, string> = { workspace_id: workspaceId }
+      const bugId = kv['bug-id'] ?? kv['bug_id']
+      if (bugId) params['bug_id'] = bugId
+      Object.assign(params, passThrough(kv, ['bug-id', 'bug_id']))
+      printJson(await apiGet('/bug_changes', params))
+    })
+
+  cmd
+    .command('changes-count [args...]')
+    .description(
+      '获取缺陷变更次数（GET /bug_changes/count）\n' +
+      '必填: workspaceid  (bug-id 或 created 二选一)\n' +
+      '可选: bug-id  created(YYYY-MM-DD)  author  field\n' +
+      '示例: tapd-cli bug changes-count workspaceid=123 bug-id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      const params: Record<string, string> = { workspace_id: workspaceId }
+      const bugId = kv['bug-id'] ?? kv['bug_id']
+      if (bugId) params['bug_id'] = bugId
+      Object.assign(params, passThrough(kv, ['bug-id', 'bug_id']))
+      printJson(await apiGet('/bug_changes/count', params))
+    })
+
+  cmd
+    .command('custom-fields [args...]')
+    .description(
+      '获取缺陷自定义字段配置（GET /bugs/custom_fields_settings）\n' +
+      '必填: workspaceid\n' +
+      '示例: tapd-cli bug custom-fields workspaceid=123'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      printJson(await apiGet('/bugs/custom_fields_settings', { workspace_id: workspaceId }))
+    })
+
+  cmd
+    .command('related-stories [args...]')
+    .description(
+      '获取缺陷关联的需求ID（GET /bugs/get_related_story）\n' +
+      '必填: workspaceid  bug-id\n' +
+      '示例: tapd-cli bug related-stories workspaceid=123 bug-id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const bugId = kv['bug-id'] ?? kv['bug_id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!bugId) { console.error('错误: 缺少 bug-id'); process.exit(1) }
+      printJson(await apiGet('/bugs/get_related_story', { workspace_id: workspaceId, bug_id: bugId }))
+    })
+
+  cmd
+    .command('copy [args...]')
+    .description(
+      '复制缺陷（POST /bugs/copy）\n' +
+      '必填: workspaceid  id(被复制的缺陷ID)\n' +
+      '可选: title  reporter\n' +
+      '示例: tapd-cli bug copy workspaceid=123 id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const id = kv['id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!id) { console.error('错误: 缺少 id'); process.exit(1) }
+      printJson(await apiPost('/bugs/copy', { workspace_id: workspaceId, id, ...passThrough(kv, ['id']) }))
+    })
+
+  cmd
+    .command('link-bug [args...]')
+    .description(
+      '关联缺陷（POST /bugs/add_bug_link）\n' +
+      '必填: workspaceid  src-bug-id  target-bug-id\n' +
+      '示例: tapd-cli bug link-bug workspaceid=123 src-bug-id=456 target-bug-id=789'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const srcId = kv['src-bug-id'] ?? kv['src_bug_id'] ?? ''
+      const targetId = kv['target-bug-id'] ?? kv['target_bug_id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!srcId) { console.error('错误: 缺少 src-bug-id'); process.exit(1) }
+      if (!targetId) { console.error('错误: 缺少 target-bug-id'); process.exit(1) }
+      printJson(await apiPost('/bugs/add_bug_link', {
+        workspace_id: workspaceId, src_bug_id: srcId, target_bug_id: targetId,
+      }))
+    })
+
+  cmd
+    .command('unlink-bug [args...]')
+    .description(
+      '取消关联缺陷（POST /bugs/delete_bug_link）\n' +
+      '必填: workspaceid  src-bug-id  target-bug-id\n' +
+      '示例: tapd-cli bug unlink-bug workspaceid=123 src-bug-id=456 target-bug-id=789'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const srcId = kv['src-bug-id'] ?? kv['src_bug_id'] ?? ''
+      const targetId = kv['target-bug-id'] ?? kv['target_bug_id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!srcId) { console.error('错误: 缺少 src-bug-id'); process.exit(1) }
+      if (!targetId) { console.error('错误: 缺少 target-bug-id'); process.exit(1) }
+      printJson(await apiPost('/bugs/delete_bug_link', {
+        workspace_id: workspaceId, src_bug_id: srcId, target_bug_id: targetId,
+      }))
     })
 }

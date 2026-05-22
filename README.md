@@ -6,14 +6,14 @@ TAPD OpenAPI 命令行工具，将 TAPD 平台的全量 OpenAPI 封装为 `tapd-
 
 | 实体 | 支持操作 |
 |------|---------|
-| `story`      | add / list / update / count / fields / related-bugs / link / get-tcase / add-tcase |
-| `bug`        | add / list / update / count / fields / link-tcase |
+| `story`      | add / list / update / count / fields / custom-fields / categories / category-count / related-bugs / changes / changes-count / link / get-tcase / add-tcase / copy / link-bug / unlink-bug |
+| `bug`        | add / list / update / count / fields / custom-fields / changes / changes-count / related-stories / link-tcase / copy / link-bug / unlink-bug |
 | `task`       | add / list / update / count |
 | `comment`    | add / list / count |
 | `iteration`  | list |
 | `wiki`       | add / list / update / count |
-| `tcase`      | add / batch-add / list / update / count / fields / categories / add-category / execute / assign / result / link-plan / remove-from-plan / unlink-story / count-by-category / category-count / custom-fields / story-by-tcase |
-| `testplan`   | add / list / update / count / details / progress / tcases / bugs / stories / link-story / unlink-story / by-iteration / fields |
+| `tcase`      | add / batch-add / list / update / count / fields / categories / add-category / execute / assign / result / link-plan / remove-from-plan / unlink-story / count-by-category / category-count / custom-fields / story-by-tcase / import-xmind |
+| `testplan`   | add / list / update / count / details / progress / tcases / bugs / stories / link-story / unlink-story / by-iteration / fields / tcase-relation |
 | `timesheet`  | add / list / update / count |
 | `attachment` | list / by-entity / download / upload / upload-image / upload-image-base64 / get-image |
 | `document`   | download |

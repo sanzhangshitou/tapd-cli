@@ -240,4 +240,21 @@ export function registerTestplan(program: Command): void {
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       printJson(await apiGet('/test_plans/get_fields_info', { workspace_id: workspaceId }))
     })
+
+  cmd
+    .command('tcase-relation [args...]')
+    .description(
+      '获取测试计划与测试用例关联关系（GET /test_plans/get_tcase_relation）\n' +
+      '必填: workspaceid  id(测试计划ID)\n' +
+      '可选: limit  page\n' +
+      '示例: tapd-cli testplan tcase-relation workspaceid=123 id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const id = kv['id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!id) { console.error('错误: 缺少 id（测试计划ID）'); process.exit(1) }
+      printJson(await apiGet('/test_plans/get_tcase_relation', { workspace_id: workspaceId, test_plan_id: id, ...passThrough(kv, ['id']) }))
+    })
 }

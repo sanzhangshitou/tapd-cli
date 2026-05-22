@@ -5,12 +5,17 @@ echo "### story"
 run "story list"         story list   workspaceid="$WS" limit=3
 run "story count"        story count  workspaceid="$WS"
 run "story fields"       story fields workspaceid="$WS"
+run "story custom-fields" story custom-fields workspaceid="$WS"
+run "story categories"   story categories workspaceid="$WS" limit=3
+run "story category-count" story category-count workspaceid="$WS"
 
 STORY_ID=$(create_and_get_id "story add" \
   story add workspaceid="$WS" name="[CI烟测] story-$(date +%s)" creator="$AUTHOR")
 
 run "story update"       story update     workspaceid="$WS" id="$STORY_ID" name="[CI烟测] story-updated"
 run "story related-bugs" story related-bugs workspaceid="$WS" story-id="$STORY_ID"
+run "story changes"      story changes    workspaceid="$WS" story-id="$STORY_ID"
+run "story changes-count" story changes-count workspaceid="$WS" story-id="$STORY_ID"
 
 # story link 需要两条需求，在 attachment 段之前追加
 STORY2_ID=$(create_and_get_id "story add (2nd)" \

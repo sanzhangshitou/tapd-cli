@@ -5,8 +5,8 @@ import { env } from '../lib/env.js'
 
 export function registerStory(program: Command): void {
   const cmd = program.command('story').description(
-    '需求管理（AddStory / ListStories / UpdateStory / CountStories / ' +
-    'GetStoryFieldsInfo / GetRelatedBugs / GetStoryTcase / AddStoryLinkRelations）'
+    '需求管理（AddStory / ListStories / UpdateStory / CountStories / GetFields / ' +
+    'Changes / CustomFields / Categories / Copy / LinkBug / GetStoryTcase / AddStoryTcase）'
   )
 
   cmd
@@ -177,5 +177,148 @@ export function registerStory(program: Command): void {
       const testPlanId = kv['test-plan-id'] ?? kv['test_plan_id']
       if (testPlanId) params['test_plan_id'] = testPlanId
       printJson(await apiPost('/stories/add_story_tcase', params))
+    })
+
+  cmd
+    .command('changes [args...]')
+    .description(
+      '获取需求变更历史（GET /story_changes）\n' +
+      '必填: workspaceid  (story-id 或 created 二选一)\n' +
+      '可选: story-id  created(YYYY-MM-DD)  creator  change-type  change-field\n' +
+      '      limit(默认30,最大100)  page  order  fields\n' +
+      '示例: tapd-cli story changes workspaceid=123 story-id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      const params: Record<string, string> = { workspace_id: workspaceId }
+      const storyId = kv['story-id'] ?? kv['story_id']
+      if (storyId) params['story_id'] = storyId
+      Object.assign(params, passThrough(kv, ['story-id', 'story_id']))
+      printJson(await apiGet('/story_changes', params))
+    })
+
+  cmd
+    .command('changes-count [args...]')
+    .description(
+      '获取需求变更次数（GET /story_changes/count）\n' +
+      '必填: workspaceid  (story-id 或 created 二选一)\n' +
+      '可选: story-id  created(YYYY-MM-DD)  creator  change-type\n' +
+      '示例: tapd-cli story changes-count workspaceid=123 story-id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      const params: Record<string, string> = { workspace_id: workspaceId }
+      const storyId = kv['story-id'] ?? kv['story_id']
+      if (storyId) params['story_id'] = storyId
+      Object.assign(params, passThrough(kv, ['story-id', 'story_id']))
+      printJson(await apiGet('/story_changes/count', params))
+    })
+
+  cmd
+    .command('custom-fields [args...]')
+    .description(
+      '获取需求自定义字段配置（GET /stories/custom_fields_settings）\n' +
+      '必填: workspaceid\n' +
+      '示例: tapd-cli story custom-fields workspaceid=123'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      printJson(await apiGet('/stories/custom_fields_settings', { workspace_id: workspaceId }))
+    })
+
+  cmd
+    .command('categories [args...]')
+    .description(
+      '获取需求分类列表（GET /story_categories）\n' +
+      '必填: workspaceid\n' +
+      '可选: id  name  parent_id  created  modified  limit(默认30,最大200)  page  order  fields\n' +
+      '示例: tapd-cli story categories workspaceid=123'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      printJson(await apiGet('/story_categories', { workspace_id: workspaceId, ...passThrough(kv) }))
+    })
+
+  cmd
+    .command('category-count [args...]')
+    .description(
+      '获取需求分类数量（GET /story_categories/count）\n' +
+      '必填: workspaceid\n' +
+      '可选: name  parent_id\n' +
+      '示例: tapd-cli story category-count workspaceid=123'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      printJson(await apiGet('/story_categories/count', { workspace_id: workspaceId, ...passThrough(kv) }))
+    })
+
+  cmd
+    .command('copy [args...]')
+    .description(
+      '复制需求（POST /stories/copy）\n' +
+      '必填: workspaceid  id(被复制的需求ID)\n' +
+      '可选: name  creator\n' +
+      '示例: tapd-cli story copy workspaceid=123 id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const id = kv['id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!id) { console.error('错误: 缺少 id'); process.exit(1) }
+      const params: Record<string, string> = { workspace_id: workspaceId, id }
+      if (!kv['creator'] && env.defaultAuthor) params['creator'] = env.defaultAuthor
+      Object.assign(params, passThrough(kv, ['id']))
+      printJson(await apiPost('/stories/copy', params))
+    })
+
+  cmd
+    .command('link-bug [args...]')
+    .description(
+      '创建需求与缺陷关联关系（POST /stories/add_story_bug_relation）\n' +
+      '必填: workspaceid  story-id  bug-id\n' +
+      '示例: tapd-cli story link-bug workspaceid=123 story-id=456 bug-id=789'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const storyId = kv['story-id'] ?? kv['story_id'] ?? ''
+      const bugId = kv['bug-id'] ?? kv['bug_id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!storyId) { console.error('错误: 缺少 story-id'); process.exit(1) }
+      if (!bugId) { console.error('错误: 缺少 bug-id'); process.exit(1) }
+      printJson(await apiPost('/stories/add_story_bug_relation', {
+        workspace_id: workspaceId, story_id: storyId, bug_id: bugId,
+      }))
+    })
+
+  cmd
+    .command('unlink-bug [args...]')
+    .description(
+      '解除需求与缺陷关联关系（POST /stories/delete_story_bug_relation）\n' +
+      '必填: workspaceid  story-id  bug-id\n' +
+      '示例: tapd-cli story unlink-bug workspaceid=123 story-id=456 bug-id=789'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const storyId = kv['story-id'] ?? kv['story_id'] ?? ''
+      const bugId = kv['bug-id'] ?? kv['bug_id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!storyId) { console.error('错误: 缺少 story-id'); process.exit(1) }
+      if (!bugId) { console.error('错误: 缺少 bug-id'); process.exit(1) }
+      printJson(await apiPost('/stories/delete_story_bug_relation', {
+        workspace_id: workspaceId, story_id: storyId, bug_id: bugId,
+      }))
     })
 }
