@@ -1,5 +1,5 @@
 import { Command } from 'commander'
-import { apiPost, apiGet } from '../lib/http.js'
+import { apiPost, apiPostJson, apiGet } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
 
 export function registerBug(program: Command): void {
@@ -274,6 +274,7 @@ export function registerBug(program: Command): void {
       const workitems = kv['workitems'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!workitems) { console.error('错误: 缺少 workitems（JSON数组）'); process.exit(1) }
-      printJson(await apiPost('/bugs/batch_update_bug', { workspace_id: workspaceId, workitems }))
+      const items = JSON.parse(workitems)
+      printJson(await apiPostJson('/bugs/batch_update_bug', { project_id: workspaceId, workitems: items }))
     })
 }

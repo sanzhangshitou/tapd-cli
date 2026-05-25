@@ -1,5 +1,5 @@
 import { Command } from 'commander'
-import { apiPost, apiGet } from '../lib/http.js'
+import { apiPost, apiPostJson, apiGet } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
 import { env } from '../lib/env.js'
 
@@ -353,6 +353,7 @@ export function registerStory(program: Command): void {
       const workitems = kv['workitems'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!workitems) { console.error('错误: 缺少 workitems（JSON数组）'); process.exit(1) }
-      printJson(await apiPost('/stories/batch_update_story', { workspace_id: workspaceId, workitems }))
+      const items = JSON.parse(workitems)
+      printJson(await apiPostJson('/stories/batch_update_story', { workspace_id: workspaceId, workitems: items }))
     })
 }
