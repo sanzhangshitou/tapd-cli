@@ -5,7 +5,7 @@
  *
  * 支持的环境变量：
  *   TAPD_API_ENDPOINT     API 端点（必须）
- *   TAPD_TOKEN            Bearer Token（必须）
+ *   TAPD_TOKEN            个人令牌（必须）
  *   TAPD_WORKSPACE_IDS    项目 ID 列表（逗号分隔，取第一个为默认）
  *   TAPD_NPC_ROLE         默认 author / creator（NPC 登录名）
  *   TAPD_ENTRY_TYPE       默认评论对象类型（story/bug/task 等）

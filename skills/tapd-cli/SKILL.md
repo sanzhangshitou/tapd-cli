@@ -90,7 +90,7 @@ tapd-cli <实体> <子命令> [key=value ...]
 | 变量 | 必须 | 用途 |
 |------|------|------|
 | `TAPD_API_ENDPOINT` | 是 | API 端点 |
-| `TAPD_TOKEN` | 是 | Bearer Token（**禁止泄露**） |
+| `TAPD_TOKEN` | 是 | 个人令牌，从[个人中心](https://tapd.woa.com/platform/myhome?#tab=tab-mytoken)获取（**禁止泄露**） |
 | `TAPD_WORKSPACE_IDS` | 建议 | 项目 ID 列表（逗号分隔），第一个为默认值 |
 | `TAPD_NPC_ROLE` | 否 | NPC 登录名，作为默认 author/creator |
 | `TAPD_SITE_URL` | 否 | TAPD 前端域名，拼接实体链接 |
