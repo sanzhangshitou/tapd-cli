@@ -4,7 +4,7 @@
  *
  * 环境变量：
  *   TAPD_API_ENDPOINT   API 端点（必须）
- *   TAPD_TOKEN          Bearer Token（必须）
+ *   TAPD_TOKEN          个人令牌（必须）
  *   TAPD_WORKSPACE_IDS  默认项目 ID（逗号分隔，取第一个）
  *   TAPD_NPC_ROLE       默认 author/creator
  *   TAPD_CLI_LOG        日志模式：1/text（文本）| json（JSON）| silent/0（关闭，默认）
@@ -34,7 +34,7 @@ program
     '参数格式：key=value（如 workspaceid=57724115 name="标题"）\n\n' +
     '环境变量：\n' +
     '  TAPD_API_ENDPOINT   API 端点（必须）\n' +
-    '  TAPD_TOKEN          Bearer Token（必须）\n' +
+    '  TAPD_TOKEN          个人令牌（必须）\n' +
     '  TAPD_WORKSPACE_IDS  默认项目 ID\n' +
     '  TAPD_NPC_ROLE       默认 author/creator\n' +
     '  TAPD_CLI_LOG        日志：1=text | json | silent（默认）\n\n' +

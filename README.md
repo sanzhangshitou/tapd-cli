@@ -37,7 +37,7 @@ npm install
 | 变量 | 必填 | 说明 |
 |------|------|------|
 | `TAPD_API_ENDPOINT`      | 是 | TAPD API 端点，如 `https://api.tapd.cn` |
-| `TAPD_TOKEN`             | 是 | Bearer Token，从 TAPD 开放平台获取 |
+| `TAPD_TOKEN`             | 是 | 个人令牌，从[个人中心](https://tapd.woa.com/platform/myhome?#tab=tab-mytoken)获取 |
 | `TAPD_WORKSPACE_IDS`     | 建议 | 项目 ID，逗号分隔多个，第一个为默认值 |
 | `TAPD_NPC_ROLE`          | 否 | NPC 登录名，作为默认 author/creator |
 | `TAPD_SITE_URL`          | 否 | TAPD 前端域名，用于拼接实体链接 |
