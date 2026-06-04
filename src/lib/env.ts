@@ -39,6 +39,10 @@ export const env = {
   get defaultReplyId(): string {
     return process.env.TAPD_COMMENT_ID ?? ''
   },
+  get siteUrl(): string {
+    if (process.env.TAPD_SITE_URL) return process.env.TAPD_SITE_URL.replace(/\/$/, '')
+    return 'https://www.tapd.cn'
+  },
 }
 
 export function requireEnv(name: string, value: string): string {
