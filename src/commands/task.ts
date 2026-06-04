@@ -44,8 +44,10 @@ export function registerTask(program: Command): void {
       '必填: workspaceid  name\n' +
       '可选: owner  cc  creator  priority_label(High/Middle/Low/Nice To Have)\n' +
       '      story_id  iteration_id  begin(YYYY-MM-DD)  due(YYYY-MM-DD)\n' +
-      '      effort  label  description(HTML)  parent_id\n' +
-      '示例: tapd-cli task add workspaceid=123 name="修复登录Bug" owner=user1 story_id=456'
+      '      effort  label  description(HTML)\n' +
+      '      parent_id  父需求ID，创建子任务时传当前需求ID\n' +
+      '示例: tapd-cli task add workspaceid=123 name="修复登录Bug" owner=user1 story_id=456\n' +
+      '      tapd-cli task add workspaceid=123 name="子任务" parent_id=需求ID'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
