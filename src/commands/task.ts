@@ -42,11 +42,11 @@ export function registerTask(program: Command): void {
       '- 新任务项目：POST /stories + workitem_type_id（自动探测 task 类别）\n' +
       '- 旧任务项目：POST /tasks\n' +
       '必填: workspaceid  name\n' +
+      '建议: story_id, parent_id  父需求ID（创建子任务时必传，传入当前需求ID）\n' +
       '可选: owner  cc  creator  priority_label(High/Middle/Low/Nice To Have)\n' +
+      '      story_id  iteration_id  begin(YYYY-MM-DD)  due(YYYY-MM-DD)\n' +
       '      effort  label  description(HTML)\n' +
-      '      story_id, parent_id  父需求ID，创建子任务时传当前需求ID\n' +
-      '示例: tapd-cli task add workspaceid=123 name="修复登录Bug" owner=user1 story_id=456\n' +
-      '      tapd-cli task add workspaceid=123 name="子任务" parent_id=需求ID'
+      '示例: tapd-cli task add workspaceid=123 name="子任务" parent_id=需求ID owner=user1'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
