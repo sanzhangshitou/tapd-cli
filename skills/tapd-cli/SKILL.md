@@ -72,6 +72,7 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID \
 | `tapd-cli testplan tcases id=xxx` | 查看测试计划下的用例 |
 | `tapd-cli testplan progress id=xxx` | 查看测试计划执行进度 |
 | `tapd-cli testplan link-story id=xxx story_id=yyy` | 关联需求到测试计划 |
+| 说"生成测试用例" | 智能生成测试用例（自动读取需求、创建用例、关联需求，无需手动指定） |
 | `tapd-cli user info` | 查询当前用户信息 |
 | `tapd-cli user workspaces` | 列出项目成员 |
 
@@ -135,3 +136,16 @@ tapd-cli <实体> <子命令> [key=value ...]
 - **生成文件必须上传**：用户无法访问本地文件系统
 - **禁止泄露** Token、密钥等敏感信息
 - **失败处理**：最多 2 次尝试，禁止反复重试
+
+## 智能工作流
+
+### 生成测试用例（自动关联需求）
+当用户说"生成测试用例"或类似意图时，自动执行以下流程：
+
+1. **读取当前需求**：从环境变量 `TAPD_ENTRY_ID` 自动获取需求 ID，使用 `tapd-cli story list id=$TAPD_ENTRY_ID` 查看详情
+2. **分析并生成用例**：基于需求描述拆解测试场景，确定每条用例的标题
+3. **创建测试用例**：用 `tapd-cli tcase add name=用例标题` 逐条创建
+4. **自动关联需求**：用例创建后，用 `tapd-cli story add-tcase story-id=$TAPD_ENTRY_ID tcase-id=<用例ID>` 自动关联（无需用户指定）
+5. **建议测试计划**：询问用户是否需要创建测试计划，若需要则 `tapd-cli testplan add name=xxx` 再用 `tapd-cli testplan link-story` 关联
+
+> **用户只需说"生成测试用例"，关联本需求全自动完成，无需额外说明。**
