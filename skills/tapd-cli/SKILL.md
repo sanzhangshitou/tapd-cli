@@ -111,7 +111,7 @@ tapd-cli bug add workspaceid=12345678 title="登录页崩溃" severity=serious c
 调用命令：
 
 ```bash
-tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID root-id=$TAPD_COMMENT_ROOT_ID reply-id=$TAPD_COMMENT_ID description="已收到，正在处理"
+tapd-cli comment add workspaceid=$TAPD_WORKSPACE_ID entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID root-id=$TAPD_COMMENT_ROOT_ID reply-id=$TAPD_COMMENT_ID description="已收到，正在处理"
 ```
 
 预期结果：在当前 TAPD 实体下新增一条评论回复，并返回评论 ID 或执行结果。
@@ -120,8 +120,8 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID root-id
 
 | 命令 | 作用 |
 |------|------|
-| `tapd-cli comment add description=内容` | 在当前实体发表评论 |
-| `tapd-cli comment add root-id=X reply-id=X description=内容` | 回复评论，两个参数必须同时提供 |
+| `tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID description=内容` | 在当前实体发表评论 |
+| `tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID root-id=X reply-id=X description=内容` | 回复评论，两个参数必须同时提供 |
 | `tapd-cli comment list` | 列出评论 |
 | `tapd-cli story list` | 列出需求 |
 | `tapd-cli story add name=标题 priority_label=High owner=用户名` | 创建需求 |
@@ -141,7 +141,7 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID root-id
 | `tapd-cli tcase import-xmind file=路径 creator=用户名` | 从 `.xmind` 文件导入测试用例 |
 | `tapd-cli testplan progress id=xxx` | 查看测试计划执行进度 |
 | `tapd-cli user info` | 查询当前用户信息 |
-| `tapd-cli user workspaces` | 列出项目成员 |
+| `tapd-cli user workspaces` | 列出当前用户有权限的所有项目 |
 
 ## 已知限制
 
