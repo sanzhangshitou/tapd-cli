@@ -14,14 +14,25 @@
       blockWhenFail: false
       branch: $CNB_BRANCH
       repoUrlHttps: $CNB_REPO_URL_HTTPS
+      # 默认只 feat/fix/perf 才生成 tag；扩展 chore/docs/refactor/style 也按 patch 发版
+      releaseRules: release-rules.json
     exports:
       tag: NEW_TAG
+  - name: Show NEW_TAG
+    script: |
+      echo "NEW_TAG=[$NEW_TAG]"
+      cat tag_info.json 2>/dev/null || true
+      if [ -z "$NEW_TAG" ]; then
+        echo "⚠️  No new tag generated (no releasable commits since last tag). Release stages will be skipped."
+      fi
   - name: Changelog
     image: cnbcool/changelog
+    if: '"$NEW_TAG" != ""'
     settings:
       latestChangeLogTarget: LATEST_CHANGELOG.md
   - name: Create release
     type: git:release
+    if: '"$NEW_TAG" != ""'
     options:
       tag: $NEW_TAG
       descriptionFromFile: LATEST_CHANGELOG.md
@@ -60,6 +71,7 @@
       echo "✅ Smoke test passed"
   - name: Upload release attachment
     image: cnbcool/attachments:latest
+    if: '"$NEW_TAG" != ""'
     settings:
       tag: $NEW_TAG
       attachments:
