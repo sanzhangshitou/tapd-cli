@@ -1,9 +1,43 @@
+# ============== 公共配置模板 ==============
+.cnb_docker: &docker
+  image: node:22.16.0
+  volumes:
+    - ./node_modules
+
+.stages_build_and_release: &stages_build_and_release
+  - name: Auto tag
+    image: cnbcool/git-auto-tag:latest
+    settings:
+      tagFormat: v${version}
+      toFile: tag_info.json
+      dryRun: false
+      blockWhenFail: false
+      branch: $CNB_BRANCH
+      repoUrlHttps: $CNB_REPO_URL_HTTPS
+    exports:
+      tag: NEW_TAG
+  - name: Build
+    script: |
+      bash build.sh
+  - name: Upload release attachment
+    image: cnbcool/attachments:latest
+    settings:
+        tag: $NEW_TAG
+      attachments:
+        - "dist/tapd-cli-bin.tar.gz"
+        - "dist/tapd-cli-bin.zip"
+
+# ============== 流水线配置 ==============
 main:
+  # 手动构建按钮触发
+  web_trigger_build:
+    - docker:
+        <<: *docker
+      stages: *stages_build_and_release
+
   push:
     - docker:
-        image: node:20
-        volumes:
-          - ./node_modules
+        <<: *docker
       stages:
         - name: Test
           imports: https://cnb.cool/tapd.cn/skills/tapd-cli-secret/-/blob/main/wolfcloud.env.yml
@@ -17,3 +51,9 @@ main:
             export NODE=$(which node)
             export CLI=skills/tapd-cli/scripts/tapd-cli.cjs
             bash src/tests/run-all.sh
+
+  # 每周四 18:00 定时构建，产物上传到 release 附件
+  "crontab: 0 18 * * 4":
+    - docker:
+        <<: *docker
+      stages: *stages_build_and_release

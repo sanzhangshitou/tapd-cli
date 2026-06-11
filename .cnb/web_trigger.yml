@@ -1,0 +1,7 @@
+branch:
+  # 所有分支均显示手动构建按钮
+  - buttons:
+      - name: 手动构建
+        description: 构建产物并上传到 Release 附件
+        event: web_trigger_build
+        isDefault: true
