@@ -1,9 +1,9 @@
 import { Command } from 'commander'
 import { apiGet } from '../lib/http.js'
-import { printJson } from '../lib/utils.js'
+import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
 
 export function registerUser(program: Command): void {
-  const cmd = program.command('user').description('用户管理（GetUserInfo / ListWorkspaces）')
+  const cmd = program.command('user').description('用户管理（GetUserInfo / ListWorkspaces / Members）')
 
   cmd
     .command('info')
@@ -25,5 +25,21 @@ export function registerUser(program: Command): void {
     )
     .action(async () => {
       printJson(await apiGet('/open_user_app/workspace_list', {}))
+    })
+
+  cmd
+    .command('members [args...]')
+    .description(
+      '获取项目成员列表（GET /workspaces/users）\n' +
+      '必填: workspaceid\n' +
+      '可选: user(昵称，多个用逗号分隔)  fields(user,user_id,role_id,name,email,real_join_time)\n' +
+      '示例: tapd-cli user members workspaceid=58316812\n' +
+      '示例: tapd-cli user members workspaceid=58316812 fields=user,name,email'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      printJson(await apiGet('/workspaces/users', { workspace_id: workspaceId, ...passThrough(kv) }))
     })
 }
