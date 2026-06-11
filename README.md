@@ -2,6 +2,26 @@
 
 TAPD OpenAPI 命令行工具，将 TAPD 平台的全量 OpenAPI 封装为 `tapd-cli` 命令，适用于终端脚本、自动化管线和 AI Agent（NPC Bot）调用。
 
+## 发送给 AI 的安装指引
+
+请帮我安装 TAPD CLI，TAPD_TOKEN 是 xxx
+(TAPD_TOKEN 手动从个人中心获取 https://www.tapd.cn/personal_settings/index?tab=personal_token， 拿到后替换xxx)
+
+【步骤 1】安装命令行工具
+  - macOS / Linux: curl -fsSL https://cnb.cool/tapd.cn/skills/tapd-cli/-/git/raw/main/install.sh | sh
+  - Windows PowerShell: irm https://cnb.cool/tapd.cn/skills/tapd-cli/-/git/raw/main/install.ps1 | iex
+
+  执行后用 `tapd-cli --version` 验证，期望输出 2.x.x。
+
+【步骤 2】配置 TAPD 凭证（提示我填写后追加到 ~/.bashrc 或 ~/.zshrc）：
+    export TAPD_API_ENDPOINT="https://api.tapd.cn"
+    export TAPD_TOKEN="xxx"
+
+【步骤 3】完成后执行 `tapd-cli user info` 验证，能返回我的用户信息即成功。
+
+完整文档：https://cnb.cool/tapd.cn/skills/tapd-cli/-/blob/main/skills/tapd-cli/SKILL.md
+
+
 ## 功能覆盖
 
 | 实体 | 支持操作 |
@@ -158,3 +178,5 @@ npm run build
 ## description 字段说明
 
 所有 `description` 参数支持纯文本输入，工具会自动包裹为 HTML（`<p>内容</p>`）。如需传入已有 HTML 则直接传入，不会二次处理。
+
+
