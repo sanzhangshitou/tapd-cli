@@ -160,11 +160,22 @@ tapd-cli comment add workspaceid=$TAPD_WORKSPACE_ID entry-type=$TAPD_ENTRY_TYPE 
 tapd-cli --help
 ```
 
-如果没有安装，则软链到系统 PATH。将 `<abs_path>` 替换为 skill 实际安装路径：
+### 一键安装
+
+**macOS / Linux**：
 
 ```bash
-ln -sf <abs_path>/skills/tapd-cli/scripts/tapd-cli.cjs /usr/bin/tapd-cli && chmod +x /usr/bin/tapd-cli
+curl -fsSL https://cnb.cool/tapd.cn/skills/tapd-cli/-/git/raw/main/install.sh | sh
 ```
+
+**Windows PowerShell**：
+
+```powershell
+irm https://cnb.cool/tapd.cn/skills/tapd-cli/-/git/raw/main/install.ps1 | iex
+```
+
+脚本会自动识别 OS + 架构，下载最新版到 `~/.local/bin/tapd-cli`（Windows: `%USERPROFILE%\.local\bin\tapd-cli.exe`），并配置 PATH。
+所有历史版本见 <https://cnb.cool/tapd.cn/skills/tapd-cli/-/releases>。
 
 ## 查看帮助
 
