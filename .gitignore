@@ -4,6 +4,9 @@ node_modules/
 # dist 目录（SEA 构建产物，不提交）
 dist/
 
+# compile 目录（Bun 多平台二进制产物，不提交）
+compile/
+
 # skills/tapd-cli/scripts/tapd-cli.cjs 已提交到仓库，供 npx skills add 直接使用
 
 # TypeScript 编译缓存

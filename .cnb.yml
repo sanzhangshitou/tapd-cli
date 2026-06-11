@@ -16,23 +16,54 @@
       repoUrlHttps: $CNB_REPO_URL_HTTPS
     exports:
       tag: NEW_TAG
-  - name: Build
+  - name: Changelog
+    image: cnbcool/changelog
+    settings:
+      latestChangeLogTarget: LATEST_CHANGELOG.md
+  - name: Create release
+    type: git:release
+    options:
+      tag: $NEW_TAG
+      descriptionFromFile: LATEST_CHANGELOG.md
+  - name: Compile multi-platform binaries
+    image: oven/bun:1
     script: |
-      npm install
-      bash build.sh
-  - name: Package
-    image: alpine:latest
+      bun install
+      # 1) 实时 esbuild 生成 skills/tapd-cli/scripts/tapd-cli.cjs
+      bun run compile:prepare
+      # 2) 基于上一步产物交叉编译 5 个平台二进制 → compile/
+      bun run compile:all
+      # 3) 把实时构建出的 cjs 也作为附件
+      cp skills/tapd-cli/scripts/tapd-cli.cjs compile/tapd-cli.cjs
+      ls -lh compile/
+  - name: Smoke test binaries
+    image: node:22.16.0
     script: |
-      apk add --no-cache zip
-      tar czf dist/tapd-cli-bin.tar.gz -C dist tapd-cli-bin
-      zip -j dist/tapd-cli-bin.zip dist/tapd-cli-bin
+      set -e
+      echo "=== 1) linux-x64 二进制 --version / --help ==="
+      ./compile/tapd-cli-linux-x64 --version
+      ./compile/tapd-cli-linux-x64 --help > /dev/null
+      echo "=== 2) cjs 产物 --version / --help (node 执行) ==="
+      node ./compile/tapd-cli.cjs --version
+      node ./compile/tapd-cli.cjs --help > /dev/null
+      echo "=== 3) 其他平台产物校验存在 + 大小 >= 10MB ==="
+      ls -lh ./compile/tapd-cli-linux-arm64 ./compile/tapd-cli-windows-x64.exe ./compile/tapd-cli-darwin-x64 ./compile/tapd-cli-darwin-arm64
+      MIN_SIZE=$((10 * 1024 * 1024))
+      for f in compile/tapd-cli-linux-x64 compile/tapd-cli-linux-arm64 compile/tapd-cli-windows-x64.exe compile/tapd-cli-darwin-x64 compile/tapd-cli-darwin-arm64; do
+        SIZE=$(stat -c %s "$f")
+        if [ "$SIZE" -lt "$MIN_SIZE" ]; then
+          echo "❌ $f size=$SIZE < ${MIN_SIZE} (10MB)"
+          exit 1
+        fi
+        echo "  ✓ $f size=$SIZE"
+      done
+      echo "✅ Smoke test passed"
   - name: Upload release attachment
     image: cnbcool/attachments:latest
     settings:
       tag: $NEW_TAG
       attachments:
-        - "dist/tapd-cli-bin.tar.gz"
-        - "dist/tapd-cli-bin.zip"
+        - "./compile/*"
 
 # ============== 流水线配置 ==============
 main:
@@ -45,6 +76,8 @@ main:
   push:
     - docker:
         <<: *docker
+      ifModify:
+        - src/**
       stages:
         - name: Test
           imports: https://cnb.cool/tapd.cn/skills/tapd-cli-secret/-/blob/main/wolfcloud.env.yml
