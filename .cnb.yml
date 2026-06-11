@@ -77,6 +77,65 @@
       attachments:
         - "./compile/*"
 
+  # ====== 同步发布到 latest tag（稳定别名，方便直链下载） ======
+  - name: Delete old latest release via OpenAPI
+    image: curlimages/curl:latest
+    if: '[ -n "$NEW_TAG" ]'
+    script: |
+      set -e
+      API="https://api.cnb.cool"
+      REPO="$CNB_REPO_SLUG"
+      echo "Querying release by tag=latest in repo=$REPO ..."
+      # 查询 latest tag 对应的 release（可能不存在 → 404，正常跳过）
+      RESP=$(curl -sS -w "\n%{http_code}" -H "Authorization: Bearer $CNB_TOKEN" \
+        -H "Accept: application/vnd.cnb.api+json" \
+        "$API/$REPO/-/releases/tags/latest")
+      BODY=$(echo "$RESP" | sed '$d')
+      CODE=$(echo "$RESP" | tail -n1)
+      echo "GET tags/latest → HTTP $CODE"
+      echo "$BODY"
+      if [ "$CODE" = "200" ]; then
+        # 解析 release id（兼容字段名 id）
+        ID=$(echo "$BODY" | grep -oE '"id"[[:space:]]*:[[:space:]]*[0-9]+' | head -1 | grep -oE '[0-9]+')
+        if [ -n "$ID" ]; then
+          echo "Deleting old latest release id=$ID ..."
+          DEL_CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X DELETE \
+            -H "Authorization: Bearer $CNB_TOKEN" \
+            -H "Accept: application/vnd.cnb.api+json" \
+            "$API/$REPO/-/releases/$ID")
+          echo "DELETE release/$ID → HTTP $DEL_CODE"
+          [ "$DEL_CODE" = "200" ] || [ "$DEL_CODE" = "204" ] || { echo "❌ delete failed"; exit 1; }
+        else
+          echo "⚠️  Cannot parse release id from response, skip delete."
+        fi
+      elif [ "$CODE" = "404" ]; then
+        echo "No existing latest release, skip delete."
+      else
+        echo "❌ Unexpected status $CODE"; exit 1
+      fi
+  - name: Create latest release
+    type: git:release
+    if: '[ -n "$NEW_TAG" ]'
+    options:
+      tag: latest
+      title: "Latest ($NEW_TAG)"
+      descriptionFromFile: LATEST_CHANGELOG.md
+  - name: Upload latest release attachments
+    image: cnbcool/attachments:latest
+    if: '[ -n "$NEW_TAG" ]'
+    settings:
+      tag: latest
+      attachments:
+        - "./compile/*"
+
+  # ====== 清理旧 release，仅保留最近 10 个 ======
+  - name: Release clean
+    image: docker.cnb.cool/cnb/plugins/cnbcool/release-clean:latest
+    if: '[ -n "$NEW_TAG" ]'
+    settings:
+      filter: "RECENT_N=10"
+      debug: false
+
 # ============== 流水线配置 ==============
 main:
   # 手动构建按钮触发
