@@ -27,12 +27,12 @@
       fi
   - name: Changelog
     image: cnbcool/changelog
-    if: '"$NEW_TAG" != ""'
+    if: '[ -n "$NEW_TAG" ]'
     settings:
       latestChangeLogTarget: LATEST_CHANGELOG.md
   - name: Create release
     type: git:release
-    if: '"$NEW_TAG" != ""'
+    if: '[ -n "$NEW_TAG" ]'
     options:
       tag: $NEW_TAG
       descriptionFromFile: LATEST_CHANGELOG.md
@@ -71,7 +71,7 @@
       echo "✅ Smoke test passed"
   - name: Upload release attachment
     image: cnbcool/attachments:latest
-    if: '"$NEW_TAG" != ""'
+    if: '[ -n "$NEW_TAG" ]'
     settings:
       tag: $NEW_TAG
       attachments:
