@@ -27,7 +27,7 @@ run "tcase batch-add"      tcase batch-add      workspaceid="$WS" \
 [ -n "$TP_ID" ] || { echo "❌ tcase: TP_ID 未设置" >&2; exit 1; }
 run "tcase link-plan"        tcase link-plan        workspaceid="$WS" test-plan-id="$TP_ID" tcase-ids="$TCASE_ID" creator="$AUTHOR"
 run "tcase execute"          tcase execute          workspaceid="$WS" test-plan-id="$TP_ID" tcase-id="$TCASE_ID" result-status=pass last-executor="$AUTHOR"
-run "tcase assign"           tcase assign           workspaceid="$WS" test-plan-id="$TP_ID" tcase-id="$TCASE_ID" executor="$AUTHOR"
+run "tcase assign"           tcase assign           workspaceid="$WS" test-plan-id="$TP_ID" tcase-id="$TCASE_ID" assignee="$AUTHOR"
 run "tcase result"           tcase result           workspaceid="$WS" test-plan-id="$TP_ID" tcase-id="$TCASE_ID"
 run "tcase remove-from-plan" tcase remove-from-plan workspaceid="$WS" test-plan-id="$TP_ID" tcase-id="$TCASE_ID"
 

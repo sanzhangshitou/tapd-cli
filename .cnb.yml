@@ -18,7 +18,14 @@
       tag: NEW_TAG
   - name: Build
     script: |
+      npm install
       bash build.sh
+  - name: Package
+    image: alpine:latest
+    script: |
+      apk add --no-cache zip
+      tar czf dist/tapd-cli-bin.tar.gz -C dist tapd-cli-bin
+      zip -j dist/tapd-cli-bin.zip dist/tapd-cli-bin
   - name: Upload release attachment
     image: cnbcool/attachments:latest
     settings:
