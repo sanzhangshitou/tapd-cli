@@ -22,7 +22,7 @@
   - name: Upload release attachment
     image: cnbcool/attachments:latest
     settings:
-        tag: $NEW_TAG
+      tag: $NEW_TAG
       attachments:
         - "dist/tapd-cli-bin.tar.gz"
         - "dist/tapd-cli-bin.zip"
