@@ -8,7 +8,7 @@
   - name: Auto tag
     image: cnbcool/git-auto-tag:latest
     settings:
-      tagFormat: v${version}
+      tagFormat: "v${version}"
       toFile: tag_info.json
       dryRun: false
       blockWhenFail: false
