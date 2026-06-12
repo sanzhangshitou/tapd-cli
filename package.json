@@ -1,7 +1,7 @@
 {
   "name": "tapd-cli",
-  "version": "2.1.0",
-  "description": "TAPD OpenAPI CLI tool for TypeScript",
+  "version": "0.0.0-managed-by-git-tag",
+  "description": "TAPD OpenAPI CLI tool for TypeScript（实际版本由 git tag 决定，见 scripts/get-version.sh）",
   "main": "skills/tapd-cli/scripts/tapd-cli.cjs",
   "type": "module",
   "bin": {
@@ -15,7 +15,7 @@
     "start": "tsx src/index.ts",
     "dev": "tsx watch src/index.ts",
     "build": "bash build.sh",
-    "build:bundle": "esbuild src/index.ts --bundle --platform=node --format=cjs --outfile=skills/tapd-cli/scripts/tapd-cli.cjs --minify",
+    "build:bundle": "sh scripts/build-bundle.sh",
     "compile:prepare": "npm run build:bundle",
     "compile:darwin-arm64": "bun build skills/tapd-cli/scripts/tapd-cli.cjs --compile --minify --target=bun-darwin-arm64 --outfile compile/tapd-cli-darwin-arm64",
     "compile:darwin-x64": "bun build skills/tapd-cli/scripts/tapd-cli.cjs --compile --minify --target=bun-darwin-x64-baseline --outfile compile/tapd-cli-darwin-x64",

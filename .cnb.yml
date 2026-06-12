@@ -40,6 +40,9 @@
     image: oven/bun:1
     script: |
       bun install
+      # 把 release tag 注入到 cli 的版本号（去掉 v 前缀由 build:bundle 处理）
+      export TAPD_CLI_VERSION="$NEW_TAG"
+      echo "Injecting version: $TAPD_CLI_VERSION"
       # 1) 实时 esbuild 生成 skills/tapd-cli/scripts/tapd-cli.cjs
       bun run compile:prepare
       # 2) 基于上一步产物交叉编译 5 个平台二进制 → compile/

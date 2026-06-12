@@ -5,12 +5,17 @@
 set -e
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
+# 版本号由 scripts/get-version.sh 动态生成（脱离 package.json）
+VERSION=$(sh scripts/get-version.sh)
+echo "▶ 0/3  注入版本号: $VERSION"
+
 echo "▶ 1/3  esbuild: 打包 TS → CJS bundle..."
 mkdir -p skills/tapd-cli/scripts
 ./node_modules/.bin/esbuild src/index.ts \
   --bundle \
   --platform=node \
   --format=cjs \
+  --define:__TAPD_CLI_VERSION__="\"$VERSION\"" \
   --outfile=skills/tapd-cli/scripts/tapd-cli.cjs \
   --minify
 

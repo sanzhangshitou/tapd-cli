@@ -23,6 +23,7 @@ import { registerTimesheet }  from './commands/timesheet.js'
 import { registerAttachment, registerDocument } from './commands/attachment.js'
 import { registerTcase }      from './commands/tcase.js'
 import { registerTestplan }   from './commands/testplan.js'
+import { registerSelf, backgroundCheck } from './commands/self.js'
 
 const program = new Command()
 program
@@ -55,7 +56,7 @@ program
     '  tapd-cli comment add entry-type=story entry-id=123456 description="自动适配"\n\n' +
     '更多子命令用法：tapd-cli <实体> <子命令> --help'
   )
-  .version('2.1.0')
+  .version(__TAPD_CLI_VERSION__)
 
 registerComment(program)
 registerStory(program)
@@ -69,6 +70,7 @@ registerAttachment(program)
 registerDocument(program)
 registerTcase(program)
 registerTestplan(program)
+registerSelf(program)
 
 // ─── 兼容 `<entity> --add/--list/...` 语法 ────────────────────────────────────
 const ACTION_FLAGS = new Set([
@@ -107,6 +109,20 @@ program.hook('postAction', (_thisCommand, actionCommand) => {
   // process.stderr.write(`[tapd-cli] ✅ ${fullName} 完成（${dur}ms）\n`)
 })
 
+// ─── 拦截 --version：先输出版本号，再异步检查更新提示 ─────────────────────────
+if (process.argv.includes('-V') || process.argv.includes('--version')) {
+  console.log(__TAPD_CLI_VERSION__)
+  // 异步检查（最多等 1.5s），有新版才提示
+  backgroundCheck().then((latest) => {
+    if (latest) {
+      console.error(`\n⚠️  有新版本 ${latest}，运行 \`tapd-cli self update\` 升级`)
+    }
+    process.exit(0)
+  }).catch(() => process.exit(0))
+  // 设置兜底超时，确保不会 hang
+  setTimeout(() => process.exit(0), 1800)
+} else {
+
 // ─── 日志：记录命令 ───────────────────────────────────────────────────────────
 const cmdArgs = rawArgv.slice(2)
 startLog(cmdArgs.filter(a => !a.includes('=')).join(' '), cmdArgs.filter(a => a.includes('=')))
@@ -123,3 +139,5 @@ program.parseAsync(rawArgv).catch((err) => {
   endLog(1, err.message)
   process.exit(1)
 })
+
+}  // end of `else` for --version interception
