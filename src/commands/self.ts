@@ -57,29 +57,49 @@ function compareVersion(a: string, b: string): number {
 }
 
 /**
- * 执行更新：直接调用 install.sh / install.ps1 --update
+ * 执行更新：先比对版本，相同则跳过；不同才调用 install.sh / install.ps1 --update
  */
-function doUpdate(version?: string): void {
-  const isWin = platform() === 'win32'
-  const args = ['--update']
-  if (version) args.push(version)
+async function doUpdate(version: string | undefined, opts: { force?: boolean }): Promise<void> {
+  const current = currentVersion()
 
+  // ===== 1. 版本比对（除非 --force） =====
+  if (!opts.force) {
+    let target = version
+    // 未指定版本 → 拿 latest
+    if (!target) {
+      try {
+        console.log('▶ 检查最新版本...')
+        target = await fetchLatestVersion()
+      } catch (e: any) {
+        console.error(`⚠️  无法获取最新版本（${e.message}），跳过版本比对，继续执行更新`)
+      }
+    }
+
+    if (target) {
+      const targetClean = target.replace(/^v/, '')
+      if (compareVersion(current, targetClean) === 0) {
+        console.log(`✅ 当前版本 ${current} 已是目标版本 ${targetClean}，无需更新`)
+        console.log(`   如需强制重新安装，使用：tapd-cli self update --force`)
+        return
+      }
+      console.log(`▶ 版本变化：${current} → ${targetClean}`)
+    }
+  }
+
+  // ===== 2. 调用一键安装脚本 =====
+  const isWin = platform() === 'win32'
   console.log('▶ 调用一键安装脚本（--update 模式）...\n')
 
   if (isWin) {
-    // Windows: irm install.ps1 | iex
     const psCmd = version
       ? `$v="${version}"; $update=$true; irm ${RAW_BASE}/install.ps1 | iex`
       : `$update=$true; irm ${RAW_BASE}/install.ps1 | iex`
-    const result = spawnSync('powershell', ['-NoProfile', '-Command', psCmd], {
-      stdio: 'inherit',
-    })
+    const result = spawnSync('powershell', ['-NoProfile', '-Command', psCmd], { stdio: 'inherit' })
     if (result.status !== 0) {
       console.error('\n❌ 更新失败')
       process.exit(result.status ?? 1)
     }
   } else {
-    // macOS / Linux: curl install.sh | sh -s -- --update [version]
     const shArgs = version ? ['-s', '--', '--update', version] : ['-s', '--', '--update']
     const cmd = `curl -fsSL ${RAW_BASE}/install.sh | sh ${shArgs.join(' ')}`
     const result = spawnSync('sh', ['-c', cmd], { stdio: 'inherit' })
@@ -126,11 +146,14 @@ export function registerSelf(program: Command): void {
     .description(
       '下载最新版（或指定版本）替换当前可执行文件\n' +
       '默认 latest；可指定 v1.0.5 等具体 tag\n' +
+      '默认会先比对当前版本与目标版本，相同则跳过下载；--force 强制重装\n' +
       '示例: tapd-cli self update\n' +
-      '示例: tapd-cli self update v1.0.5'
+      '示例: tapd-cli self update v1.0.5\n' +
+      '示例: tapd-cli self update --force'
     )
-    .action((version?: string) => {
-      doUpdate(version)
+    .option('-f, --force', '强制重新下载并安装，即使版本相同')
+    .action(async (version: string | undefined, opts: { force?: boolean }) => {
+      await doUpdate(version, opts)
     })
 
   cmd
