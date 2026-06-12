@@ -98,8 +98,9 @@
       echo "GET tags/latest → HTTP $CODE"
       echo "$BODY"
       if [ "$CODE" = "200" ]; then
-        # 解析 release id（兼容字段名 id）
-        ID=$(echo "$BODY" | grep -oE '"id"[[:space:]]*:[[:space:]]*[0-9]+' | head -1 | grep -oE '[0-9]+')
+        # 解析 release id（id 值可能是 "id":123 或 "id":"123" 两种格式）；
+        # grep 无匹配会返回非零，用 || true 兜底避免 set -e 误杀
+        ID=$(printf '%s' "$BODY" | grep -oE '"id"[[:space:]]*:[[:space:]]*"?[0-9]+' | grep -oE '[0-9]+' | head -1 || true)
         if [ -n "$ID" ]; then
           echo "Deleting old latest release id=$ID ..."
           DEL_CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X DELETE \

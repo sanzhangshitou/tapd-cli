@@ -37,18 +37,8 @@ TAPD OpenAPI 命令行工具，将 TAPD 平台的全量 OpenAPI 封装为 `tapd-
 | `timesheet`  | add / list / update / count |
 | `attachment` | list / by-entity / download / upload / upload-image / upload-image-base64 / get-image |
 | `document`   | download |
-| `user`       | info / workspaces |
-
-## 安装
-
-```bash
-# 克隆仓库
-git clone https://cnb.cool/tapd.cn/skills/tapd-cli
-cd tapd-cli
-
-# 安装依赖
-npm install
-```
+| `user`       | info / workspaces / members |
+| `self`       | update / check |
 
 ## 环境变量
 
@@ -57,7 +47,7 @@ npm install
 | 变量 | 必填 | 说明 |
 |------|------|------|
 | `TAPD_API_ENDPOINT`      | 是 | TAPD API 端点，如 `https://api.tapd.cn` |
-| `TAPD_TOKEN`             | 是 | 个人令牌，从[个人中心](https://tapd.woa.com/platform/myhome?#tab=tab-mytoken)获取 |
+| `TAPD_TOKEN`             | 是 | 个人令牌，从 [个人中心](https://www.tapd.cn/personal_settings/index?tab=personal_token) 获取 |
 | `TAPD_WORKSPACE_IDS`     | 建议 | 项目 ID，逗号分隔多个，第一个为默认值 |
 | `TAPD_NPC_ROLE`          | 否 | NPC 登录名，作为默认 author/creator |
 | `TAPD_SITE_URL`          | 否 | TAPD 前端域名，用于拼接实体链接 |
@@ -70,7 +60,7 @@ npm install
 | `TAPD_COMMENT_ROOT_ID`   | 否 | 根评论 ID（用于回复时定位根楼层） |
 | `TAPD_COMMENT_LOCATION`  | 否 | 评论来源位置标识 |
 | `TAPD_NPC_QUERY`         | 否 | NPC 收到的原始用户输入 |
-| `TAPD_CLI_LOG`           | 否 | 日志模式：`1`/`text`（文本）、`json`（JSON）、`silent`（关闭，默认） |
+| `TAPD_CLI_LOG`           | 否 | 日志模式：`1`/`text`（文本）、`json`（JSON）、`silent`（默认） |
 
 ```bash
 export TAPD_API_ENDPOINT=https://api.tapd.cn
@@ -78,16 +68,7 @@ export TAPD_TOKEN=your_token_here
 export TAPD_WORKSPACE_IDS=12345678
 ```
 
-## 使用
-
-### 直接运行（无需编译）
-
-```bash
-npx tsx src/index.ts <entity> <subcommand> [key=value ...]
-
-# 或添加别名
-alias tapd-cli="npx tsx /path/to/tapd-cli/src/index.ts"
-```
+## 使用示例
 
 ### 参数格式
 
@@ -122,61 +103,40 @@ tapd-cli attachment upload workspaceid=12345678 type=bug entry-id=789 file=/tmp/
 
 # 查询工时
 tapd-cli timesheet list workspaceid=12345678 owner=user1
+
+# 查询当前用户
+tapd-cli user info
 ```
 
 ### 查看帮助
 
 ```bash
-# 查看所有实体
-tapd-cli --help
-
-# 查看某实体的子命令
-tapd-cli story --help
-tapd-cli tcase --help
-
-# 查看子命令详细参数
-tapd-cli story add --help
+tapd-cli --help                    # 所有实体
+tapd-cli story --help              # 某实体的子命令
+tapd-cli story add --help          # 子命令详细参数
 ```
 
-## 构建
-
-### 构建 bundle（必须）
-
-**修改 `src/` 下的源码后，必须重新构建并将产物一起提交**，否则 skill 实际运行的仍是旧版本：
+## 开发
 
 ```bash
-npm run build:bundle
-# 产出：skills/tapd-cli/scripts/tapd-cli.cjs
+git clone https://cnb.cool/tapd.cn/skills/tapd-cli && cd tapd-cli && npm install
+
+npx tsx src/index.ts <entity> <subcommand> [key=value ...]   # 直接运行 TS 源码
+npm run build:bundle                                          # 打包 cjs（修改 src/ 后必须重新构建并提交产物）
+npm run build                                                 # SEA 单平台二进制 → dist/tapd-cli-bin
+npm run compile:all                                           # bun 跨 5 平台二进制 → compile/
 ```
 
-提交时需同时包含源码和产物：
+版本号由 `scripts/get-version.sh` 动态生成（优先 `TAPD_CLI_VERSION` env → `git describe` → `dev-<sha>`），**不依赖 `package.json#version`**。
 
-```bash
-git add src/ skills/tapd-cli/scripts/tapd-cli.cjs
-git commit -m "feat: ..."
-```
+## 发版（CI）
 
-> `pre-push` hook 会在每次 push 前自动执行构建，并在产物有未提交变更时阻止 push。
+下载产物：
 
-### 构建独立二进制（可选）
-
-使用 Node.js SEA（Single Executable Application）打包为无需安装 Node.js 的独立二进制：
-
-```bash
-npm run build
-# 产出：dist/tapd-cli-bin
-```
-
-## 技术栈
-
-- **语言**：TypeScript 5.3
-- **运行时**：Node.js v18+（使用内置 `fetch`，无需额外 HTTP 库）
-- **CLI 框架**：[commander](https://github.com/tj/commander.js) v11
-- **开发运行**：[tsx](https://github.com/privatenumber/tsx)（无需预编译直接运行 TS）
-- **打包**：esbuild + Node.js SEA
-
-## description 字段说明
-
-所有 `description` 参数支持纯文本输入，工具会自动包裹为 HTML（`<p>内容</p>`）。如需传入已有 HTML 则直接传入，不会二次处理。
+- 指定版本：`https://cnb.cool/tapd.cn/skills/tapd-cli/-/releases/download/v1.0.X/<filename>`
+- 永远最新：`https://cnb.cool/tapd.cn/skills/tapd-cli/-/releases/download/latest/<filename>`
 
 
+## 完整 SKILL 文档
+
+供 AI Agent 使用的完整指引：<https://cnb.cool/tapd.cn/skills/tapd-cli/-/blob/main/skills/tapd-cli/SKILL.md>
