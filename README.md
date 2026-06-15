@@ -11,7 +11,7 @@ TAPD OpenAPI 命令行工具，将 TAPD 平台的全量 OpenAPI 封装为 `tapd-
   - macOS / Linux: curl -fsSL https://cnb.cool/tapd.cn/skills/tapd-cli/-/git/raw/main/install.sh | sh
   - Windows PowerShell: irm https://cnb.cool/tapd.cn/skills/tapd-cli/-/git/raw/main/install.ps1 | iex
 
-  执行后用 `tapd-cli --version` 验证，期望输出 2.x.x。
+  执行后用 `tapd-cli --version` 验证，期望输出版本号。
 
 【步骤 2】配置 TAPD 凭证（提示我填写后追加到 ~/.bashrc 或 ~/.zshrc）：
     export TAPD_API_ENDPOINT="https://api.tapd.cn"
