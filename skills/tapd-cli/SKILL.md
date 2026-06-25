@@ -1,7 +1,7 @@
 ---
 name: tapd-cli
 display_name: TAPD CLI
-version: 0.1.1
+version: 0.2.0
 author: TAPD
 level: product
 description: Use this skill when you need to query or update TAPD stories, bugs, tasks, comments, iterations, Wiki pages, timesheets, attachments, test cases, test plans, or users with tapd-cli.
