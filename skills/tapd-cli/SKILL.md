@@ -15,6 +15,8 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 
 使用该 skill 时，Agent 可以通过 `tapd-cli <entity> <subcommand> [key=value ...]` 查询、创建、更新或统计 TAPD 资源，避免手动拼接 `curl` 请求。
 
+本 skill 还集成了 TAPD ↔ 企微智能表格的双向增量同步能力，详见 `references/smartsheet-sync.md`。
+
 ## 能力边界
 
 该 skill 支持以下 TAPD 实体操作：
