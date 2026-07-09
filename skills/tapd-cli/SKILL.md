@@ -11,9 +11,7 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 
 ## 背景
 
-`tapd-cli` 是 TAPD OpenAPI 命令行工具，用于把 TAPD 平台的常用和高级 OpenAPI 能力封装为统一的终端命令。
-
-使用该 skill 时，Agent 可以通过 `tapd-cli <entity> <subcommand> [key=value ...]` 查询、创建、更新或统计 TAPD 资源，避免手动拼接 `curl` 请求。
+`tapd-cli` 是 TAPD OpenAPI 命令行工具，把 TAPD 平台的常用和高级 OpenAPI 能力封装为统一的终端命令。Agent 通过 `tapd-cli <entity> <subcommand> [key=value ...]` 完成查询、创建、更新与统计，无需手动拼 `curl`。
 
 本 skill 还集成了 TAPD ↔ 企微智能表格的双向增量同步能力，详见 `references/smartsheet-sync.md`。
 
@@ -64,6 +62,8 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 | `TAPD_CONTEXT` | 否 | 当前上下文链接或描述 |
 | `TAPD_NPC_QUERY` | 否 | NPC 收到的原始用户输入 |
 | `TAPD_CLI_LOG` | 否 | 日志模式：`1` / `text` / `json` / `silent`，默认 `silent` |
+
+调用命令前**优先使用系统已注入的环境变量** 作为实体 ID / 项目 ID / 评论 ID 等参数
 
 ## 输出格式
 
