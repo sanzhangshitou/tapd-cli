@@ -69,7 +69,7 @@ function processCommentList(data: unknown, full: boolean): unknown {
 }
 
 export function registerComment(program: Command): void {
-  const cmd = program.command('comment').description('评论管理（AddComment / ListComments / CountComments）')
+  const cmd = program.command('comment').description('评论管理（AddComment / UpdateComment / ListComments / CountComments）')
 
   cmd
     .command('add [args...]')
@@ -141,6 +141,57 @@ export function registerComment(program: Command): void {
       if (replyId) params['reply_id'] = replyId
       const res = await apiPost('/comments', params) as { data?: { Comment?: { id?: string } } }
       const commentId = res?.data?.Comment?.id ?? null
+      printJson({ ok: true, id: commentId })
+      if (commentId) {
+        writeFileSync('/tmp/comment.log', `[COMMENT_CONTENT_START]\n${description}\n[COMMENT_CONTENT_END]\n`)
+        console.log('已写入 /tmp/comment.log')
+        console.log(readFileSync('/tmp/comment.log', 'utf-8'))
+      }
+    })
+
+  cmd
+    .command('update [args...]')
+    .description(
+      '更新评论（POST /comments）\n\n' +
+      '必填: workspaceid  id  description\n' +
+      '可选: change-creator(变更人，默认 $TAPD_NPC_ROLE)\n\n' +
+      'description 使用 Markdown 格式（自动转为 HTML）：\n' +
+      '  支持标题、列表、表格、代码块、加粗、引用等\n\n' +
+      '示例:\n' +
+      '  tapd-cli comment update workspaceid=123 id=1020355782058781915 \\\n' +
+      '          description="## 更新后的内容\n' +
+      '  - 修订1\n' +
+      '  > **结论**: 已复核"'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const id = kv['id'] ?? kv['comment-id'] ?? kv['comment_id'] ?? env.defaultReplyId
+      const description = kv['description'] ?? kv['desc'] ?? ''
+      const changeCreator = kv['change-creator'] ?? kv['change_creator'] ?? env.defaultAuthor
+
+      // ─── 参数校验 + 友好提示 ────────────────────────────────────────────
+      const errors: string[] = []
+      if (!workspaceId) errors.push('  ✗ workspaceid  — 项目 ID（或设置 TAPD_WORKSPACE_IDS 环境变量）')
+      if (!id) errors.push('  ✗ id           — 评论 ID')
+      if (!description) errors.push('  ✗ description  — 评论内容（支持 HTML / Markdown / 纯文本）')
+
+      if (errors.length > 0) {
+        console.error('错误: 缺少必填参数：\n' + errors.join('\n'))
+        console.error('\n完整示例:')
+        console.error('  tapd-cli comment update workspaceid=12345678 id=1020355782058781915 \\')
+        console.error('          description="## 更新后的内容\\n- 修订1\\n> **结论**: 已复核"')
+        process.exit(1)
+      }
+
+      // 构建请求参数（description 固定 Markdown → HTML）
+      const params: Record<string, string> = {
+        workspace_id: workspaceId, id,
+        description: (marked.parse(description) as string).trim(),
+      }
+      if (changeCreator) params['change_creator'] = changeCreator
+      const res = await apiPost('/comments', params) as { data?: { Comment?: { id?: string } } }
+      const commentId = res?.data?.Comment?.id ?? id
       printJson({ ok: true, id: commentId })
       if (commentId) {
         writeFileSync('/tmp/comment.log', `[COMMENT_CONTENT_START]\n${description}\n[COMMENT_CONTENT_END]\n`)
