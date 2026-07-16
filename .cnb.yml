@@ -140,6 +140,29 @@
       filter: "RECENT_N=10"
       debug: false
 
+# ============== 冒烟测试阶段（push / web_trigger_smoke 共用） ==============
+.stages_smoke_test: &stages_smoke_test
+  - name: Build bundle
+    script: |
+      set -e
+      echo "=== install deps ==="
+      npm ci --no-audit --no-fund --prefer-offline || npm install --no-audit --no-fund
+      echo "=== build cjs bundle ==="
+      npm run build:bundle
+      ls -lh skills/tapd-cli/scripts/tapd-cli.cjs
+  - name: Test
+    imports: https://cnb.cool/tapd.cn/skills/tapd-cli-secret/-/blob/main/wolfcloud.env.yml
+    script: |
+      echo "=== env check ==="
+      echo "TAPD_API_ENDPOINT=$TAPD_API_ENDPOINT"
+      echo "TAPD_TOKEN=$(echo $TAPD_TOKEN | cut -c1-8)..."
+      echo "WS=$WS"
+      echo "TAPD_WORKSPACE_IDS=$TAPD_WORKSPACE_IDS"
+      echo "================="
+      export NODE=$(which node)
+      export CLI=skills/tapd-cli/scripts/tapd-cli.cjs
+      bash src/tests/run-all.sh
+
 # ============== 流水线配置 ==============
 main:
   # 手动构建按钮触发
@@ -148,32 +171,18 @@ main:
         <<: *docker
       stages: *stages_build_and_release
 
+  # 手动冒烟测试按钮触发
+  web_trigger_smoke:
+    - docker:
+        <<: *docker
+      stages: *stages_smoke_test
+
   push:
     - docker:
         <<: *docker
       ifModify:
         - src/**
-      stages:
-        - name: Build bundle
-          script: |
-            set -e
-            echo "=== install deps ==="
-            npm ci --no-audit --no-fund --prefer-offline || npm install --no-audit --no-fund
-            echo "=== build cjs bundle ==="
-            npm run build:bundle
-            ls -lh skills/tapd-cli/scripts/tapd-cli.cjs
-        - name: Test
-          imports: https://cnb.cool/tapd.cn/skills/tapd-cli-secret/-/blob/main/wolfcloud.env.yml
-          script: |
-            echo "=== env check ==="
-            echo "TAPD_API_ENDPOINT=$TAPD_API_ENDPOINT"
-            echo "TAPD_TOKEN=$(echo $TAPD_TOKEN | cut -c1-8)..."
-            echo "WS=$WS"
-            echo "TAPD_WORKSPACE_IDS=$TAPD_WORKSPACE_IDS"
-            echo "================="
-            export NODE=$(which node)
-            export CLI=skills/tapd-cli/scripts/tapd-cli.cjs
-            bash src/tests/run-all.sh
+      stages: *stages_smoke_test
 
   # 每周四 18:00 定时构建，产物上传到 release 附件
   "crontab: 0 18 * * 4":

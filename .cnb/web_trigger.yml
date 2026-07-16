@@ -5,3 +5,6 @@ branch:
         description: 构建产物并上传到 Release 附件
         event: web_trigger_build
         isDefault: true
+      - name: 冒烟测试
+        description: 构建 cjs bundle 并执行 src/tests/run-all.sh 全量冒烟
+        event: web_trigger_smoke
