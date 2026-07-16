@@ -84,7 +84,34 @@ const ACTION_FLAGS = new Set([
   '--count-by-category', '--category-count', '--custom-fields', '--link-tcase',
 ])
 
-const rawArgv = process.argv.map((arg, i) => (i >= 2 && ACTION_FLAGS.has(arg)) ? arg.slice(2) : arg)
+// 保留的 commander 元选项（不参与 --key=value → key=value 转换）
+const RESERVED_FLAGS = new Set(['--help', '-h', '--version', '-V'])
+
+/**
+ * 参数预处理，兼容两种风格：
+ *  1. 原生风格:      key=value
+ *  2. GNU 长选项:    --key=value    → 自动去掉前导 --，转成 key=value
+ *
+ * 不支持分离式 --key value（避免与 commander 的 option 语义冲突）。
+ * 特殊透传：--help/-h/--version/-V/--no-* 以及 ACTION_FLAGS 保持原语义。
+ */
+function preprocessArgv(argv: string[]): string[] {
+  const head = argv.slice(0, 2)          // node, script
+  const tail = argv.slice(2)
+  const out: string[] = []
+  for (const cur of tail) {
+    // 1) --add / --list 等动作标志：脱去 --，作为子命令名
+    if (ACTION_FLAGS.has(cur)) { out.push(cur.slice(2)); continue }
+    // 2) commander 自身元选项：原样透传
+    if (RESERVED_FLAGS.has(cur) || cur.startsWith('--no-')) { out.push(cur); continue }
+    // 3) --key=value → key=value
+    if (cur.startsWith('--') && cur.includes('=')) { out.push(cur.slice(2)); continue }
+    out.push(cur)
+  }
+  return [...head, ...out]
+}
+
+const rawArgv = preprocessArgv(process.argv)
 
 // ─── 中间件：每次命令执行前后打印固定日志 ─────────────────────────────────────
 program.hook('preAction', (_thisCommand, actionCommand) => {
