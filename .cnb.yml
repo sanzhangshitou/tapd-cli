@@ -154,6 +154,14 @@ main:
       ifModify:
         - src/**
       stages:
+        - name: Build bundle
+          script: |
+            set -e
+            echo "=== install deps ==="
+            npm ci --no-audit --no-fund --prefer-offline || npm install --no-audit --no-fund
+            echo "=== build cjs bundle ==="
+            npm run build:bundle
+            ls -lh skills/tapd-cli/scripts/tapd-cli.cjs
         - name: Test
           imports: https://cnb.cool/tapd.cn/skills/tapd-cli-secret/-/blob/main/wolfcloud.env.yml
           script: |
