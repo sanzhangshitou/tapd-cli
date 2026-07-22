@@ -19,7 +19,8 @@ export function registerUser(program: Command): void {
   cmd
     .command('workspaces')
     .description(
-      '获取当前用户有权限的所有项目（GET /open_user_app/workspace_list）\n' +
+      '获取当前用户担任管理员的项目列表（GET /open_user_app/workspace_list）\n' +
+      '注意: 仅返回当前用户是管理员的项目，非全部有权限的项目\n' +
       '无需额外参数\n' +
       '示例: tapd-cli user workspaces'
     )
