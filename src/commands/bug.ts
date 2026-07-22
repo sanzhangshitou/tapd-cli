@@ -1,6 +1,6 @@
 import { Command } from 'commander'
 import { apiPost, apiPostJson, apiGet } from '../lib/http.js'
-import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
+import { parseKV, wsId, passThrough, printJson, validateCustomFields } from '../lib/utils.js'
 
 export function registerBug(program: Command): void {
   const cmd = program.command('bug').description(
@@ -26,6 +26,7 @@ export function registerBug(program: Command): void {
       const title = kv['title'] ?? kv['name'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!title) { console.error('错误: 缺少 title'); process.exit(1) }
+      await validateCustomFields(kv, workspaceId, '/bugs/custom_fields_settings')
       printJson(await apiPost('/bugs', { workspace_id: workspaceId, title, ...passThrough(kv, ['title', 'name']) }))
     })
 
@@ -62,6 +63,7 @@ export function registerBug(program: Command): void {
       const id = kv['id'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!id) { console.error('错误: 缺少 id'); process.exit(1) }
+      await validateCustomFields(kv, workspaceId, '/bugs/custom_fields_settings')
       printJson(await apiPost('/bugs', { workspace_id: workspaceId, id, ...passThrough(kv, ['id']) }))
     })
 

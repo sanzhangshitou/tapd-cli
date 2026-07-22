@@ -65,6 +65,8 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 
 调用命令前**优先使用系统已注入的环境变量** 作为实体 ID / 项目 ID / 评论 ID 等参数
 
+- 设置下拉/单选/多选类 `custom_field_*` 前，务必先阅读 `references/custom-fields.md`，按候选项文案本身传值，禁止传数字序号或下标。
+
 ## 输出格式
 
 - 查询类命令优先保持 `tapd-cli` 原始输出，不要改写字段名。

@@ -3,6 +3,7 @@
  */
 
 import { env } from './env.js'
+import { apiGetSafe } from './http.js'
 import { marked } from 'marked'
 
 // 配置 marked：同步模式，禁用 GFM 换行（与原行为一致）
@@ -135,4 +136,112 @@ export function printJson(data: unknown): void {
     (result as Record<string, unknown>)['_omitted_custom_fields'] = `${totalRemoved} 个空/null custom_field_* 已省略，加 all-fields=1 查看完整数据`
   }
   console.log(JSON.stringify(result, null, 2))
+}
+
+// ============================================================
+// 自定义字段候选值校验（防止下拉/枚举字段传入非法值被 TAPD 静默存储）
+// ============================================================
+
+/** 单个自定义字段配置（仅关注校验所需信息） */
+interface CustomFieldConf {
+  name: string
+  options: string[]
+}
+
+/** 把 TAPD custom_fields_settings 的 options 字段解析为候选值数组，兼容多种格式 */
+function parseOptionList(raw: unknown): string[] {
+  if (raw == null) return []
+  if (Array.isArray(raw)) {
+    return raw
+      .map(x => (x && typeof x === 'object'
+        ? String((x as Record<string, unknown>).value ?? (x as Record<string, unknown>).label ?? (x as Record<string, unknown>).name ?? '')
+        : String(x)))
+      .map(s => s.trim())
+      .filter(Boolean)
+  }
+  if (typeof raw === 'object') {
+    // 形如 { "1": "S", "2": "A" }，取值作为候选项
+    return Object.values(raw as Record<string, unknown>).map(v => String(v).trim()).filter(Boolean)
+  }
+  if (typeof raw === 'string') {
+    const s = raw.trim()
+    if (!s) return []
+    if (s.startsWith('[') || s.startsWith('{')) {
+      try { return parseOptionList(JSON.parse(s)) } catch { /* 非 JSON，继续按分隔符解析 */ }
+    }
+    // TAPD 约定为换行分隔；同时兼容 | 分隔
+    return s.split(/\r?\n|\|/).map(x => x.trim()).filter(Boolean)
+  }
+  return []
+}
+
+/** 从 custom_fields_settings 响应解析出 custom_field -> 候选值配置（仅保留有候选项的枚举字段） */
+export function parseCustomFieldOptions(settings: unknown): Record<string, CustomFieldConf> {
+  const map: Record<string, CustomFieldConf> = {}
+  const data = (settings as Record<string, unknown> | null)?.['data']
+  const list = Array.isArray(data) ? data : (data ? [data] : [])
+  for (const raw of list) {
+    if (!raw || typeof raw !== 'object') continue
+    const item = raw as Record<string, unknown>
+    // 兼容包裹层 { CustomFieldConfig: {...} } 与扁平结构
+    const cfg = (item['CustomFieldConfig'] ?? item) as Record<string, unknown>
+    const field = cfg['custom_field']
+    if (typeof field !== 'string' || !field) continue
+    const options = parseOptionList(cfg['options'])
+    if (options.length === 0) continue   // 非枚举 / 无候选项 → 不校验
+    map[field] = { name: String(cfg['name'] ?? field), options }
+  }
+  return map
+}
+
+/**
+ * 校验 kv 中所有 custom_field_* 的值是否落在候选项内。
+ * 设计为 fail-open：拉取配置失败、字段无候选项、字段未找到时一律跳过，绝不误伤合法操作。
+ * 命中非法值时打印明确错误并退出（exit 1），把「静默存脏值」变成「显式报错」。
+ *
+ * @param kv           已解析的 key=value 参数
+ * @param workspaceId  项目 ID
+ * @param settingsPath custom_fields_settings 端点，如 /stories/custom_fields_settings
+ */
+export async function validateCustomFields(
+  kv: Record<string, string>,
+  workspaceId: string,
+  settingsPath: string,
+): Promise<void> {
+  // 允许显式跳过校验（应对候选项解析异常等极端情况）
+  if (kv['skip-cf-check'] || kv['skip_cf_check'] || process.env['TAPD_SKIP_CF_CHECK'] === '1') return
+
+  const cfKeys = Object.keys(kv).filter(k => /^custom_(field|plan_field)/.test(k) && kv[k] !== '')
+  if (cfKeys.length === 0) return
+
+  const settings = await apiGetSafe(settingsPath, { workspace_id: workspaceId })
+  if (!settings) return   // 拉取失败 → fail-open
+
+  const confMap = parseCustomFieldOptions(settings)
+  const errors: string[] = []
+  for (const key of cfKeys) {
+    const conf = confMap[key]
+    if (!conf) continue   // 未找到配置（可能是文本字段等）→ 跳过
+    const value = kv[key]
+    // 整值命中直接放行（避免因分隔符误判含逗号的合法选项）
+    if (conf.options.includes(value)) continue
+    // 多选字段：按 | 或 , 拆分后逐项校验
+    const parts = value.split(/\||,/).map(s => s.trim()).filter(Boolean)
+    const bad = parts.filter(p => !conf.options.includes(p))
+    if (bad.length > 0) {
+      errors.push(
+        `  ✗ ${key}（${conf.name}）: 传入值 "${value}" 不在候选项内\n` +
+        `    合法候选值: ${conf.options.join(' / ')}`
+      )
+    }
+  }
+
+  if (errors.length > 0) {
+    console.error(
+      '错误: 自定义字段值与候选项不匹配（区分大小写），已阻止提交以避免写入脏值：\n' +
+      errors.join('\n') + '\n' +
+      '请传入上述候选值之一；如确需跳过校验可加 skip-cf-check=1。'
+    )
+    process.exit(1)
+  }
 }

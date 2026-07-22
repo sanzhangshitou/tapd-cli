@@ -34,6 +34,25 @@ export async function apiGet(path: string, params: Record<string, string>): Prom
   return handleResponse(resp, t0, url, 'GET')
 }
 
+/**
+ * 安全 GET：出错时返回 null 而非退出进程。
+ * 用于校验等「辅助性」查询——即使查询失败也不应中断主流程。
+ */
+export async function apiGetSafe(path: string, params: Record<string, string>): Promise<unknown | null> {
+  try {
+    const { endpoint, token } = getAuth()
+    const url = `${endpoint}${path}?${new URLSearchParams(params)}`
+    const t0 = Date.now()
+    const resp = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+    const json = await resp.json() as Record<string, unknown>
+    logRequest('GET', url, Date.now() - t0, resp.status)
+    if (!resp.ok || json['status'] !== 1) return null
+    return json
+  } catch {
+    return null
+  }
+}
+
 export async function apiPost(path: string, params: Record<string, string>): Promise<unknown> {
   const { endpoint, token } = getAuth()
   const url = `${endpoint}${path}`

@@ -1,6 +1,6 @@
 import { Command } from 'commander'
 import { apiPost, apiPostJson, apiGet } from '../lib/http.js'
-import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
+import { parseKV, wsId, passThrough, printJson, validateCustomFields } from '../lib/utils.js'
 import { env } from '../lib/env.js'
 
 export function registerStory(program: Command): void {
@@ -26,6 +26,7 @@ export function registerStory(program: Command): void {
       const name = kv['name'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!name) { console.error('错误: 缺少 name'); process.exit(1) }
+      await validateCustomFields(kv, workspaceId, '/stories/custom_fields_settings')
       const params: Record<string, string> = { workspace_id: workspaceId, name }
       if (!kv['creator'] && env.defaultAuthor) params['creator'] = env.defaultAuthor
       Object.assign(params, passThrough(kv, ['name']))
@@ -67,6 +68,7 @@ export function registerStory(program: Command): void {
       const id = kv['id'] ?? ''
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!id) { console.error('错误: 缺少 id'); process.exit(1) }
+      await validateCustomFields(kv, workspaceId, '/stories/custom_fields_settings')
       printJson(await apiPost('/stories', { workspace_id: workspaceId, id, ...passThrough(kv, ['id']) }))
     })
 
