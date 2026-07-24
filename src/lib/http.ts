@@ -6,7 +6,8 @@
 import { env, requireEnv } from './env.js'
 import { logRequest } from './logger.js'
 import { readFileSync, existsSync } from 'fs'
-import { basename } from 'path'
+import { link, open, rename, rm } from 'fs/promises'
+import { basename, resolve } from 'path'
 
 function getAuth(): { endpoint: string; token: string } {
   return {
@@ -32,6 +33,83 @@ export async function apiGet(path: string, params: Record<string, string>): Prom
   const t0 = Date.now()
   const resp = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
   return handleResponse(resp, t0, url, 'GET')
+}
+
+/** 下载文件流到本地。默认拒绝覆盖已有文件，避免误删用户数据。 */
+export async function apiDownload(
+  path: string,
+  params: Record<string, string>,
+  outputPath: string,
+  overwrite = false,
+): Promise<unknown> {
+  const { endpoint, token } = getAuth()
+  const url = `${endpoint}${path}?${new URLSearchParams(params)}`
+  const targetPath = resolve(outputPath)
+  if (!overwrite && existsSync(targetPath)) {
+    console.error(`错误: 输出文件已存在: ${targetPath}（如需覆盖请传 overwrite=1）`)
+    process.exit(1)
+  }
+
+  const t0 = Date.now()
+  const resp = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+  const contentType = resp.headers.get('content-type')?.toLowerCase() ?? ''
+  if (!resp.ok || contentType.includes('application/json')) {
+    const text = await resp.text()
+    let details = text
+    try { details = JSON.stringify(JSON.parse(text), null, 2) } catch { /* 保留原始响应 */ }
+    logRequest('GET(download)', url, Date.now() - t0, resp.status)
+    console.error(`API 错误 ${resp.status}:`, details)
+    process.exit(1)
+  }
+  const body = resp.body
+  if (!body) {
+    logRequest('GET(download)', url, Date.now() - t0, resp.status)
+    console.error('API 错误: 下载响应不包含文件流')
+    process.exit(1)
+  }
+
+  const tempPath = `${targetPath}.tapd-download-${process.pid}-${Date.now()}.tmp`
+  let size = 0
+  try {
+    const file = await open(tempPath, 'wx')
+    try {
+      const reader = body.getReader()
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        let offset = 0
+        while (offset < value.byteLength) {
+          const { bytesWritten } = await file.write(value, offset, value.byteLength - offset)
+          if (bytesWritten === 0) throw new Error('无法继续写入下载文件')
+          offset += bytesWritten
+          size += bytesWritten
+        }
+      }
+    } finally {
+      await file.close()
+    }
+
+    if (overwrite) {
+      try {
+        await rename(tempPath, targetPath)
+      } catch (error) {
+        const code = (error as { code?: string }).code
+        if (code !== 'EEXIST' && code !== 'EPERM') throw error
+        await rm(targetPath, { force: true })
+        await rename(tempPath, targetPath)
+      }
+    } else {
+      await link(tempPath, targetPath)
+      await rm(tempPath, { force: true }).catch(() => undefined)
+    }
+  } catch (error) {
+    await rm(tempPath, { force: true }).catch(() => undefined)
+    console.error(`下载失败: ${error instanceof Error ? error.message : String(error)}`)
+    process.exit(1)
+  }
+
+  logRequest('GET(download)', url, Date.now() - t0, resp.status)
+  return { status: 1, data: { path: targetPath, size } }
 }
 
 /**

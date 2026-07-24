@@ -36,7 +36,7 @@ TAPD OpenAPI 命令行工具，将 TAPD 平台的全量 OpenAPI 封装为 `tapd-
 | `testplan`   | add / list / update / count / details / progress / tcases / bugs / stories / link-story / unlink-story / by-iteration / fields / tcase-relation |
 | `timesheet`  | add / list / update / count |
 | `attachment` | list / by-entity / download / upload / upload-image / upload-image-base64 / get-image |
-| `document`   | download |
+| `document`   | list / upload / download |
 | `user`       | info / workspaces / members |
 | `self`       | update / check |
 
@@ -100,6 +100,11 @@ tapd-cli tcase batch-add workspaceid=12345678 names="用例1,用例2,用例3" ca
 
 # 上传附件
 tapd-cli attachment upload workspaceid=12345678 type=bug entry-id=789 file=/tmp/screenshot.png
+
+# 查询、上传和下载项目文档
+tapd-cli document list workspaceid=12345678
+tapd-cli document upload workspaceid=12345678 file=/tmp/spec.pdf folder-id=456
+tapd-cli document download workspaceid=12345678 id=789 output=/tmp/spec.pdf
 
 # 查询工时
 tapd-cli timesheet list workspaceid=12345678 owner=user1

@@ -1,5 +1,5 @@
 import { Command } from 'commander'
-import { apiGet, apiPost, apiPostFile } from '../lib/http.js'
+import { apiDownload, apiGet, apiPost, apiPostFile } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
 
 export function registerAttachment(program: Command): void {
@@ -149,20 +149,62 @@ export function registerAttachment(program: Command): void {
 }
 
 export function registerDocument(program: Command): void {
-  const cmd = program.command('document').description('文档管理（ListDocuments）')
+  const cmd = program.command('document').description('项目文档管理（ListDocuments / UploadDocument / DownloadDocument）')
 
   cmd
     .command('list [args...]')
     .description(
-      '查询文档列表（GET /documents/get_workspace_documents）\n' +
+      '查询项目文档列表（GET /documents/get_workspace_documents）\n' +
       '必填: workspaceid\n' +
       '可选: limit  page\n' +
-      '示例: tapd-cli document list workspaceid=123'
+      '示例: tapd-cli document list workspaceid=51199303'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       printJson(await apiGet('/documents/get_workspace_documents', { workspace_id: workspaceId, ...passThrough(kv) }))
+    })
+
+  cmd
+    .command('upload [args...]')
+    .description(
+      '上传文件到项目文档库（POST /documents/upload，multipart）\n' +
+      '必填: workspaceid  file(本地文件路径)\n' +
+      '可选: folder-id（不传或传 0 表示根目录）\n' +
+      '限制: 每次一个非空文件；同一文件夹不能有同名文件\n' +
+      '示例: tapd-cli document upload workspaceid=51199303 file=/tmp/2.pdf folder-id=1151199303001000022'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const filePath = kv['file'] ?? ''
+      const folderId = kv['folder-id'] ?? kv['folder_id']
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!filePath) { console.error('错误: 缺少 file（本地文件路径）'); process.exit(1) }
+      const fields: Record<string, string> = { workspace_id: workspaceId }
+      if (folderId !== undefined) fields['folder_id'] = folderId
+      printJson(await apiPostFile('/documents/upload', fields, filePath, 'file'))
+    })
+
+  cmd
+    .command('download [args...]')
+    .description(
+      '下载上传类文档的原文件（GET /documents/download）\n' +
+      '必填: workspaceid  id（文档ID） output（本地保存路径）\n' +
+      '可选: overwrite=1（覆盖已有文件，默认拒绝覆盖）\n' +
+      '说明: 仅支持 type 为空的上传类文档；在线文档不支持此命令\n' +
+      '示例: tapd-cli document download workspaceid=51199303 id=1151199303001009040 output=/tmp/2.pdf'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const id = kv['id'] ?? ''
+      const output = kv['output'] ?? kv['out'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!id) { console.error('错误: 缺少 id（文档ID）'); process.exit(1) }
+      if (!output) { console.error('错误: 缺少 output（本地保存路径）'); process.exit(1) }
+      const overwrite = kv['overwrite'] === '1' || kv['overwrite'] === 'true'
+      printJson(await apiDownload('/documents/download', { workspace_id: workspaceId, id }, output, overwrite))
     })
 }

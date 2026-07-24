@@ -4,7 +4,7 @@ display_name: TAPD CLI
 version: 0.2.0
 author: TAPD
 level: product
-description: Use this skill when you need to query or update TAPD stories, bugs, tasks, comments, iterations, Wiki pages, timesheets, attachments, test cases, test plans, or users with tapd-cli.
+description: Use this skill when you need to query or update TAPD stories, bugs, tasks, comments, iterations, Wiki pages, timesheets, attachments, project documents, test cases, test plans, or users with tapd-cli.
 ---
 
 # tapd-cli
@@ -29,7 +29,7 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 | `wiki` | add / list / update / count |
 | `timesheet` | add / list / update / count |
 | `attachment` | list / by-entity / download / upload / upload-image / upload-image-base64 / get-image |
-| `document` | download |
+| `document` | list / upload / download |
 | `tcase` | add / batch-add / list / update / count / fields / categories / add-category / execute / assign / result / link-plan / remove-from-plan / unlink-story / count-by-category / category-count / custom-fields / story-by-tcase / import-xmind |
 | `testplan` | add / list / update / count / details / progress / tcases / bugs / stories / link-story / unlink-story / by-iteration / fields / tcase-relation |
 | `user` | info / workspaces |
@@ -66,6 +66,7 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 调用命令前**优先使用系统已注入的环境变量** 作为实体 ID / 项目 ID / 评论 ID 等参数
 
 - 设置下拉/单选/多选类 `custom_field_*` 前，务必先阅读 `references/custom-fields.md`，按候选项文案本身传值，禁止传数字序号或下标。
+- 操作项目文档列表、上传或原文件下载前，阅读 `references/documents.md`；文档接口仅支持个人访问令牌。
 
 ## 输出格式
 
@@ -142,6 +143,9 @@ tapd-cli comment add workspaceid=$TAPD_WORKSPACE_ID entry-type=$TAPD_ENTRY_TYPE 
 | `tapd-cli wiki list` | 列出 Wiki 页面 |
 | `tapd-cli timesheet list owner=用户名` | 查询工时记录 |
 | `tapd-cli attachment upload type=bug entry-id=xxx file=路径` | 上传附件 |
+| `tapd-cli document list workspaceid=xxx` | 查询项目文档列表 |
+| `tapd-cli document upload workspaceid=xxx file=路径 folder-id=xxx` | 上传文件到项目文档库 |
+| `tapd-cli document download workspaceid=xxx id=xxx output=路径` | 下载上传类文档的原文件 |
 | `tapd-cli tcase import-xmind file=路径 creator=用户名` | 从 `.xmind` 文件导入测试用例 |
 | `tapd-cli testplan progress id=xxx` | 查看测试计划执行进度 |
 | `tapd-cli user info` | 查询当前用户信息 |
@@ -153,7 +157,9 @@ tapd-cli comment add workspaceid=$TAPD_WORKSPACE_ID entry-type=$TAPD_ENTRY_TYPE 
 - 使用前必须配置有效的 `TAPD_API_ENDPOINT` 和 `TAPD_TOKEN`。
 - `workspaceid` 未显式传入时，会使用 `TAPD_WORKSPACE_IDS` 的第一个项目 ID。
 - 回复评论时，`root-id` 和 `reply-id` 必须同时提供。
-- 上传附件、导入 XMind 等文件类操作依赖本地文件路径可访问。
+- 上传附件、上传/下载项目文档、导入 XMind 等文件类操作依赖本地文件路径可访问。
+- `document download` 仅支持上传类文档；在线文档需要使用 TAPD 在线文档下载链接接口，当前 CLI 未封装。
+- `document download` 默认拒绝覆盖已有文件，只有显式传入 `overwrite=1` 才允许覆盖。
 - 失败处理最多尝试 2 次，禁止无限重试。
 
 ## 安装 CLI
