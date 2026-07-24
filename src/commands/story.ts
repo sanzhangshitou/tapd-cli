@@ -6,7 +6,8 @@ import { env } from '../lib/env.js'
 export function registerStory(program: Command): void {
   const cmd = program.command('story').description(
     '需求管理（AddStory / ListStories / UpdateStory / CountStories / GetFields / ' +
-    'Changes / CustomFields / Categories / Copy / LinkBug / GetStoryTcase / AddStoryTcase）'
+    'Changes / CustomFields / Categories / Copy / LinkBug / GetStoryTcase / AddStoryTcase / ' +
+    'TemplateList / TemplateFields）'
   )
 
   cmd
@@ -357,5 +358,45 @@ export function registerStory(program: Command): void {
       if (!workitems) { console.error('错误: 缺少 workitems（JSON数组）'); process.exit(1) }
       const items = JSON.parse(workitems)
       printJson(await apiPostJson('/stories/batch_update_story', { workspace_id: workspaceId, workitems: items }))
+    })
+
+  cmd
+    .command('template-list [args...]')
+    .description(
+      '获取需求模板列表（GET /stories/template_list）\n' +
+      '必填: workspaceid\n' +
+      '可选: workitem-type-id(需求类别ID，用于过滤指定类别下的模板)\n' +
+      '说明: 返回项目下所有需求模板，含模板ID、名称、是否默认、创建人等\n' +
+      '示例: tapd-cli story template-list workspaceid=123'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      const params: Record<string, string> = { workspace_id: workspaceId }
+      const workitemTypeId = kv['workitem-type-id'] ?? kv['workitem_type_id']
+      if (workitemTypeId) params['workitem_type_id'] = workitemTypeId
+      printJson(await apiGet('/stories/template_list', params))
+    })
+
+  cmd
+    .command('template-fields [args...]')
+    .description(
+      '获取需求模板字段详情（GET /stories/get_default_story_template）\n' +
+      '必填: workspaceid  template-id\n' +
+      '可选: use-priority-label(0/1，是否用 priority_label 替换 priority 字段，默认0)\n' +
+      '说明: 返回指定模板下所有字段的默认值、必填状态及联动规则\n' +
+      '示例: tapd-cli story template-fields workspaceid=123 template-id=1010104801000002561'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const templateId = kv['template-id'] ?? kv['template_id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!templateId) { console.error('错误: 缺少 template-id'); process.exit(1) }
+      const params: Record<string, string> = { workspace_id: workspaceId, template_id: templateId }
+      const upl = kv['use-priority-label'] ?? kv['use_priority_label']
+      if (upl) params['use_priority_label'] = upl
+      printJson(await apiGet('/stories/get_default_story_template', params))
     })
 }

@@ -5,7 +5,8 @@ import { parseKV, wsId, passThrough, printJson, validateCustomFields } from '../
 export function registerBug(program: Command): void {
   const cmd = program.command('bug').description(
     '缺陷管理（AddBug / ListBugs / UpdateBug / CountBugs / GetFields / ' +
-    'Changes / CustomFields / Copy / LinkBug / RelatedStories / LinkTcase）'
+    'Changes / CustomFields / Copy / LinkBug / RelatedStories / LinkTcase / ' +
+    'TemplateList / TemplateFields）'
   )
 
   cmd
@@ -278,5 +279,41 @@ export function registerBug(program: Command): void {
       if (!workitems) { console.error('错误: 缺少 workitems（JSON数组）'); process.exit(1) }
       const items = JSON.parse(workitems)
       printJson(await apiPostJson('/bugs/batch_update_bug', { project_id: workspaceId, workitems: items }))
+    })
+
+  cmd
+    .command('template-list [args...]')
+    .description(
+      '获取缺陷模板列表（GET /bugs/template_list）\n' +
+      '必填: workspaceid\n' +
+      '说明: 返回项目下所有缺陷模板，含模板ID、名称、是否默认、创建人等\n' +
+      '示例: tapd-cli bug template-list workspaceid=123'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      printJson(await apiGet('/bugs/template_list', { workspace_id: workspaceId }))
+    })
+
+  cmd
+    .command('template-fields [args...]')
+    .description(
+      '获取缺陷模板字段详情（GET /bugs/get_default_bug_template）\n' +
+      '必填: workspaceid  template-id\n' +
+      '可选: use-priority-label(0/1，是否用 priority_label 替换 priority 字段，默认0)\n' +
+      '说明: 返回指定模板下所有字段的默认值与必填状态\n' +
+      '示例: tapd-cli bug template-fields workspaceid=123 template-id=1010104801000068639'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const templateId = kv['template-id'] ?? kv['template_id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!templateId) { console.error('错误: 缺少 template-id'); process.exit(1) }
+      const params: Record<string, string> = { workspace_id: workspaceId, template_id: templateId }
+      const upl = kv['use-priority-label'] ?? kv['use_priority_label']
+      if (upl) params['use_priority_label'] = upl
+      printJson(await apiGet('/bugs/get_default_bug_template', params))
     })
 }
