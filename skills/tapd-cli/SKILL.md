@@ -4,7 +4,7 @@ display_name: TAPD CLI
 version: 0.2.0
 author: TAPD
 level: product
-description: Use this skill when you need to query or update TAPD stories, bugs, tasks, comments, iterations, Wiki pages, timesheets, attachments, project documents, test cases, test plans, or users with tapd-cli.
+description: Use this skill when you need to query or update TAPD stories, bugs, tasks, comments, iterations, Wiki pages, timesheets, attachments, project document-library files, test cases, test plans, or users with tapd-cli. It distinguishes TAPD project documents from Wiki pages and supports transferring entity attachments into the project document library.
 ---
 
 # tapd-cli
@@ -14,6 +14,13 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 `tapd-cli` 是 TAPD OpenAPI 命令行工具，把 TAPD 平台的常用和高级 OpenAPI 能力封装为统一的终端命令。Agent 通过 `tapd-cli <entity> <subcommand> [key=value ...]` 完成查询、创建、更新与统计，无需手动拼 `curl`。
 
 本 skill 还集成了 TAPD ↔ 企微智能表格的双向增量同步能力，详见 `references/smartsheet-sync.md`。
+
+## 项目文档与 Wiki 判定（必须遵守）
+
+- 用户说“项目文档”“项目文档库”“文档库”时，必须使用 `document`，禁止使用 `wiki`。
+- 用户说“把需求/缺陷/任务附件转存到项目文档”时，必须下载附件原文件后执行 `document upload`，保留原文件名和原始内容；禁止创建 Wiki 页面代替。
+- 仅当用户明确说“Wiki”“Wiki 页面”或明确要求创建在线可编辑页面时，才使用 `wiki`。
+- 执行附件转存前，必须阅读 `references/documents.md` 中的“附件转存到项目文档库”流程。
 
 ## 能力边界
 

@@ -1,5 +1,12 @@
 # TAPD 项目文档
 
+## 术语边界
+
+- 将“项目文档”“项目文档库”“文档库”“上传到项目文档”统一解释为 TAPD `document` 实体，调用 `/documents/*` 接口。
+- 仅当用户明确说“Wiki”“Wiki 页面”或要求创建可在线编辑页面时，才使用 `wiki` 实体。
+- 将“把需求/缺陷/任务附件转存到项目文档”解释为复制附件原文件到项目文档库：先取得附件原文件，再执行 `document upload`。
+- 禁止把附件内容读取后创建 Wiki 页面来代替文件转存；必须保留原文件名和原始文件内容。
+
 ## 适用条件
 
 - 仅使用 TAPD 个人访问令牌调用文档上传和下载接口。
@@ -34,6 +41,34 @@ tapd-cli document upload workspaceid=51199303 file=/tmp/2.pdf folder-id=11511993
 - 文件大小不得超过项目配置的上传上限。
 - 同一文件夹内不得存在同名文件。
 - 成功结果中的 `data.Document.id` 是后续下载使用的文档 ID。
+
+## 附件转存到项目文档库
+
+按以下顺序执行，不得改为创建 Wiki：
+
+1. 从当前上下文读取 `workspaceid`、实体类型和实体 ID；上下文已提供时不要要求用户重复输入。
+2. 查询当前实体附件：
+
+```bash
+tapd-cli attachment by-entity workspaceid=51199303 entry-id=实体ID
+```
+
+3. 按用户描述的文件名准确选择附件；有多个同名或无法唯一匹配时才询问用户。记录附件 ID 和原文件名。
+4. 获取该附件的临时下载链接：
+
+```bash
+tapd-cli attachment download workspaceid=51199303 id=附件ID
+```
+
+5. 在下载链接的 300 秒有效期内，将原文件保存到安全的临时目录。保持原文件名，不解析、不改写文件内容；仅接受 TAPD 返回的 HTTP/HTTPS 下载链接，不携带或输出 Token。
+6. 上传原文件到项目文档库。用户未指定目标文件夹时省略 `folder-id`，上传到根目录：
+
+```bash
+tapd-cli document upload workspaceid=51199303 file=/安全临时目录/原文件名
+```
+
+7. 仅在响应 `status=1` 且返回 `data.Document.id` 后报告成功，同时报告文档名和文档 ID。不要把 Wiki ID 或 Wiki 链接当作项目文档结果。
+8. 删除临时文件。若下载或上传失败，明确报告失败步骤；不得转而创建 Wiki 作为降级方案。
 
 ## 下载上传类文档
 
