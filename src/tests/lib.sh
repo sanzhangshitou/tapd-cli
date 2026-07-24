@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # 公共工具函数，被各模块脚本 source
+set -o pipefail
 
 # 执行命令并打印结果，失败则退出
 run() {
   local desc="$1"; shift
   echo "▶ $desc"
-  "$NODE" "$CLI" "$@"
+  if ! "$NODE" "$CLI" "$@"; then
+    echo "❌ $desc  命令进程失败"
+    exit 1
+  fi
   echo "✅ $desc"
   echo "---"
 }
@@ -44,12 +48,34 @@ extract_json() {
 
 # 新建记录并返回 id，自动处理混合输出
 # 用法: SOME_ID=$(create_and_get_id <label> <cli args...>)
+# 失败时（进程异常、无 JSON、无 id）直接 exit 1，避免下游拿到空 id 继续跑
 create_and_get_id() {
   local label="$1"; shift
-  local raw json id
-  raw=$("$NODE" "$CLI" "$@" 2>/dev/null)
+  local raw json id err_log
+  err_log=$(mktemp)
+  # 保留 stdout 到 raw，stderr 单独存到 err_log 用于失败诊断
+  if ! raw=$("$NODE" "$CLI" "$@" 2>"$err_log"); then
+    echo "❌ $label  CLI 退出非 0" >&2
+    cat "$err_log" >&2
+    rm -f "$err_log"
+    exit 1
+  fi
   json=$(echo "$raw" | extract_json)
+  if [ -z "$json" ]; then
+    echo "❌ $label  未从 CLI 输出中解析到 JSON" >&2
+    echo "--- stdout ---" >&2; echo "$raw" >&2
+    echo "--- stderr ---" >&2; cat "$err_log" >&2
+    rm -f "$err_log"
+    exit 1
+  fi
   id=$(echo "$json" | first_id)
+  if [ -z "$id" ]; then
+    echo "❌ $label  未从 JSON 中提取到 id" >&2
+    echo "$json" >&2
+    rm -f "$err_log"
+    exit 1
+  fi
+  rm -f "$err_log"
   echo "$json" >&2
   echo "✅ $label → id=$id" >&2
   echo "---" >&2
