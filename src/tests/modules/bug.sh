@@ -26,4 +26,20 @@ run "bug all-links"        bug all-links       workspaceid="$WS" bug-id="$BUG_ID
 run "bug unlink-bug"       bug unlink-bug      workspaceid="$WS" bug-id="$BUG_ID" link-ids="$BUG2_ID"
 run "bug batch-update"     bug batch-update    workspaceid="$WS" workitems="[{\"id\":\"$BUG_ID\",\"title\":\"[CI烟测] bug-batch-updated\"}]"
 
+# 模板列表 & 模板字段
+BUG_TMPL_ID=$(
+  "$NODE" "$CLI" bug template-list workspaceid="$WS" 2>/dev/null \
+  | "$NODE" -e "
+      const d=JSON.parse(require('fs').readFileSync('/dev/stdin','utf8'));
+      const arr=Array.isArray(d.data)?d.data:[];
+      console.log((arr[0]&&arr[0].WorkitemTemplate&&arr[0].WorkitemTemplate.id)||'');
+    "
+)
+run "bug template-list"   bug template-list   workspaceid="$WS"
+if [ -n "$BUG_TMPL_ID" ]; then
+  run "bug template-fields" bug template-fields workspaceid="$WS" template-id="$BUG_TMPL_ID"
+else
+  echo "⚠ bug template-fields 跳过（无可用模板）"
+fi
+
 export BUG_ID

@@ -32,4 +32,20 @@ STORY_BUG_ID=$(create_and_get_id "story: bug add (for link-bug)" \
 run "story link-bug"       story link-bug       workspaceid="$WS" story-id="$STORY_ID" bug-id="$STORY_BUG_ID"
 run "story unlink-bug"     story unlink-bug     workspaceid="$WS" story-id="$STORY_ID" bug-id="$STORY_BUG_ID"
 
+# 模板列表 & 模板字段
+STORY_TMPL_ID=$(
+  "$NODE" "$CLI" story template-list workspaceid="$WS" 2>/dev/null \
+  | "$NODE" -e "
+      const d=JSON.parse(require('fs').readFileSync('/dev/stdin','utf8'));
+      const arr=Array.isArray(d.data)?d.data:[];
+      console.log((arr[0]&&arr[0].WorkitemTemplate&&arr[0].WorkitemTemplate.id)||'');
+    "
+)
+run "story template-list"   story template-list   workspaceid="$WS"
+if [ -n "$STORY_TMPL_ID" ]; then
+  run "story template-fields" story template-fields workspaceid="$WS" template-id="$STORY_TMPL_ID"
+else
+  echo "⚠ story template-fields 跳过（无可用模板）"
+fi
+
 export STORY_ID STORY2_ID
