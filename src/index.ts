@@ -23,6 +23,8 @@ import { registerTimesheet }  from './commands/timesheet.js'
 import { registerAttachment, registerDocument } from './commands/attachment.js'
 import { registerTcase }      from './commands/tcase.js'
 import { registerTestplan }   from './commands/testplan.js'
+import { registerRelease }    from './commands/release.js'
+import { registerLaunch }     from './commands/launch.js'
 import { registerSelf, backgroundCheck } from './commands/self.js'
 
 const program = new Command()
@@ -31,7 +33,8 @@ program
   .description(
     'TAPD OpenAPI CLI 工具\n\n' +
     '实体：comment | story | bug | task | iteration | user |\n' +
-    '       wiki | timesheet | attachment | document | tcase | testplan\n\n' +
+    '       wiki | timesheet | attachment | document | tcase | testplan |\n' +
+    '       release | launch\n\n' +
     '参数格式：key=value（如 workspaceid=57724115 name="标题"）\n\n' +
     '环境变量：\n' +
     '  TAPD_API_ENDPOINT   API 端点（必须）\n' +
@@ -70,6 +73,8 @@ registerAttachment(program)
 registerDocument(program)
 registerTcase(program)
 registerTestplan(program)
+registerRelease(program)
+registerLaunch(program)
 registerSelf(program)
 
 // ─── 兼容 `<entity> --add/--list/...` 语法 ────────────────────────────────────
