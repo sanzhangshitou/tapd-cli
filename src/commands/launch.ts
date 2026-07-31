@@ -14,11 +14,12 @@ export function registerLaunch(program: Command): void {
     .description(
       '创建发布评审（POST /launch_forms）\n' +
       '必填: workspaceid  creator  template-id\n' +
-      '可选: title  version-type(Alpha版本/Beta版本/正式版本/Preview版本)\n' +
+      '可选: title  iteration-id  release-id\n' +
+      '      version-type(Alpha版本/Beta版本/正式版本/Preview版本)\n' +
       '      baseline  release-model(Client/Web/Server)\n' +
       '      roadmap-version  release-type(全发布/正常发布/紧急发布/灰度发布/简便发布)\n' +
       '      signed-by  archived-by  cc  custom-field-*\n' +
-      '示例: tapd-cli launch add workspaceid=123 creator=user1 template-id=456 title="v1.0发布评审"'
+      '示例: tapd-cli launch add workspaceid=123 creator=user1 template-id=456 title="v1.0发布评审" iteration-id=789'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
@@ -39,6 +40,8 @@ export function registerLaunch(program: Command): void {
         'archived-by': 'archived_by',
         'change-type': 'change_type',
         'change-notifier': 'change_notifier',
+        'iteration-id': 'iteration_id',
+        'release-id': 'release_id',
       }
       for (const [dash, under] of Object.entries(aliases)) {
         const v = kv[dash] ?? kv[under]
