@@ -101,6 +101,21 @@ tapd-cli story list workspaceid=12345678 v_status=规划中 limit=20
 - `workspaceid=12345678`：指定 TAPD 项目 ID。
 - `v_status=规划中`：只返回状态为“规划中”的需求。
 - `limit=20`：最多返回 20 条记录。
+- `with_usage=1`：返回调用次数使用情况，接口返回示例：
+
+```json
+{
+    "status": 1,
+    "data": [],
+    "info": "success",
+    "usage": {
+        "limit": 2000,
+        "remaining": 1985
+    }
+}
+```
+
+`limit` 标识允许调用的上限，`remaining` 表示当日剩余可用调用次数。
 
 预期结果：返回符合条件的需求列表，包含需求 ID、标题、状态、负责人等字段。
 
