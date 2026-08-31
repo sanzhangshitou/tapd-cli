@@ -129,6 +129,29 @@ tapd-cli comment add workspaceid=$TAPD_WORKSPACE_ID entry-type=$TAPD_ENTRY_TYPE 
 
 预期结果：在当前 TAPD 实体下新增一条评论回复，并返回评论 ID 或执行结果。
 
+### 评论 @ 提醒规范（必须遵守）
+
+当评论内容需要 @ 提醒他人时，`description` 中必须使用以下 HTML 标签格式，禁止只写纯文本 `@昵称`：
+
+```html
+<b class="at-who" contenteditable="false" data-userid="{用户昵称}" data-type="user">@{用户昵称(用户真实姓名)}</b>
+```
+
+- `data-userid`：被提醒用户的昵称（登录名）。
+- 标签内文本：`@昵称(真实姓名)`；无真实姓名时只写 `@昵称`。
+
+示例：提醒 `@zhangsan(张三)`：
+
+```bash
+tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID description='<b class="at-who" contenteditable="false" data-userid="zhangsan" data-type="user">@zhangsan(张三)</b> 请帮忙看下这个问题'
+```
+
+提醒 `@lisi`（无真实姓名）：
+
+```bash
+tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID description='<b class="at-who" contenteditable="false" data-userid="lisi" data-type="user">@lisi</b> 请查收'
+```
+
 ### 快捷命令
 
 | 命令 | 作用 |
