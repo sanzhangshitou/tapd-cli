@@ -137,8 +137,9 @@ tapd-cli comment add workspaceid=$TAPD_WORKSPACE_ID entry-type=$TAPD_ENTRY_TYPE 
 <b class="at-who" contenteditable="false" data-userid="{用户昵称}" data-type="user">@{用户昵称(用户真实姓名)}</b>
 ```
 
-- `data-userid`：被提醒用户的昵称（登录名）。
-- 标签内文本：`@昵称(真实姓名)`；无真实姓名时只写 `@昵称`。
+- 用户输入中已包含昵称和真实姓名，格式为 `@昵称(真实姓名)`，直接解析使用，**禁止再调用接口查询用户信息**。
+- `data-userid`：填昵称，如 `zhangsan`。
+- 标签内文本：原样保留 `@昵称(真实姓名)`；输入中没有真实姓名时只写 `@昵称`。
 
 示例：提醒 `@zhangsan(张三)`：
 
