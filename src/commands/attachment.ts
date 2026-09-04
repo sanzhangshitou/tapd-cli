@@ -13,14 +13,24 @@ export function registerAttachment(program: Command): void {
     .description(
       '查询附件列表（GET /attachments）\n' +
       '必填: workspaceid\n' +
-      '可选: id  entry_id  filename  owner  limit(默认30)  page\n' +
-      '示例: tapd-cli attachment list workspaceid=123'
+      '可选: id  entry-id/entry_id  type  filename  owner  limit(默认30)  page\n' +
+      '提示: 查询业务对象的所有附件（包括评论附件）时不要传 type；type 仅用于按附件类型过滤\n' +
+      '示例: tapd-cli attachment list workspaceid=123 entry-id=456'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
+      const entryId = kv['entry-id'] ?? kv['entry_id']
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/attachments', { workspace_id: workspaceId, ...passThrough(kv) }))
+      if (entryId && kv['type']) {
+        console.error('提示: 当前已按 type 过滤；如需查看该业务对象的所有附件（包括评论附件），请不要传 type。')
+      }
+      const params: Record<string, string> = {
+        workspace_id: workspaceId,
+        ...passThrough(kv, ['entry-id', 'entry_id']),
+      }
+      if (entryId !== undefined) params['entry_id'] = entryId
+      printJson(await apiGet('/attachments', params))
     })
 
   cmd
