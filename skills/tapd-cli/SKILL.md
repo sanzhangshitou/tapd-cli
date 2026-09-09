@@ -1,10 +1,10 @@
 ---
 name: tapd-cli
 display_name: TAPD CLI
-version: 0.2.0
+version: 0.3.0
 author: TAPD
 level: product
-description: Use this skill when you need to query or update TAPD stories, bugs, tasks, comments, iterations, Wiki pages, timesheets, attachments, project document-library files, test cases, test plans, or users with tapd-cli. It distinguishes TAPD project documents from Wiki pages and supports transferring entity attachments into the project document library.
+description: Use this skill when you need to query or update TAPD stories, bugs, tasks, comments, iterations, Wiki pages, timesheets, attachments, project document-library files, test cases, test plans, or users with tapd-cli. It distinguishes TAPD project documents from Wiki pages and supports transferring entity attachments into the project document library. It also provides a TAPD page URL catalog (official website, company admin, personal settings, project module pages) for giving users clickable TAPD links.
 ---
 
 # tapd-cli
@@ -14,6 +14,27 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 `tapd-cli` 是 TAPD OpenAPI 命令行工具，把 TAPD 平台的常用和高级 OpenAPI 能力封装为统一的终端命令。Agent 通过 `tapd-cli <entity> <subcommand> [key=value ...]` 完成查询、创建、更新与统计，无需手动拼 `curl`。
 
 本 skill 还集成了 TAPD ↔ 企微智能表格的双向增量同步能力，详见 `references/smartsheet-sync.md`。
+
+## TAPD 页面链接
+
+用户询问"某功能的页面链接是什么"、"给我某个需求/缺陷/迭代的直达链接"、"TAPD 官网/帮助中心地址"等场景时，查阅 `references/links/` 目录下按模块分类的链接文档。
+
+通用规则（必须遵守）：
+
+- 所有链接均为相对路径，访问时需拼接 TAPD 前端域名前缀：`https://www.tapd.cn`（环境变量 `TAPD_SITE_URL` 存在时优先使用）。
+- 链接中的 `<id>` 为占位变量，需按各文档开头说明替换为真实 ID（公司 ID / 项目 ID / 工作项 ID 等）。
+- 部分链接必须拼接 URL 参数（query string）才能正确访问，此类链接已在备注中说明，例如：`/<id>/prong/stories/edit?story_id=<id>`。
+- 项目链接中 `/tapd_fe/` 前缀为前后端分离的新版前端路由页面，`/<id>/prong/`、`/<id>/bugtrace/` 等为传统 MVC 页面，同一功能可能同时存在两种入口，优先推荐 `/tapd_fe/` 链接。
+- 用户给出真实 ID 时，直接替换占位符后输出完整可点击链接；不要臆造文档之外的 URL。
+
+文件索引：
+
+| 文件 | 内容 |
+|------|------|
+| `references/links/官网链接.md` | TAPD 官网页面（首页、价格、解决方案、帮助中心等），无占位符 |
+| `references/links/公司管理页面.md` | 公司管理后台页面（成员权限、服务集成、续费升级等），占位符为公司 ID |
+| `references/links/个人设置和工作页面.md` | 个人工作台、看板、个人设置等页面，无占位符 |
+| `references/links/项目链接.md` | 项目内各业务模块页面（需求/任务/缺陷/迭代/测试/Wiki/报表/发布/视图/项目设置），第一个占位符为项目 ID，第二个一般为工作项 ID |
 
 ## 项目文档与 Wiki 判定（必须遵守）
 
