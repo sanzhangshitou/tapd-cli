@@ -27,6 +27,10 @@ export const env = {
   get defaultAuthor(): string {
     return process.env.TAPD_NPC_ROLE ?? ''
   },
+  /** 当前操作人（触发操作的用户名），用于 current_user 类参数 */
+  get defaultUserName(): string {
+    return process.env.TAPD_USER_NAME ?? ''
+  },
   get defaultEntryType(): string {
     return process.env.TAPD_ENTRY_TYPE ?? ''
   },

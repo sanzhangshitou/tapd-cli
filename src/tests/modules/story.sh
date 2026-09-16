@@ -23,6 +23,10 @@ STORY2_ID=$(create_and_get_id "story add (2nd)" \
 
 run "story link"           story link           workspaceid="$WS" src-story-id="$STORY_ID" target-story-id="$STORY2_ID"
 run "story all-links"      story all-links      workspaceid="$WS" story-id="$STORY_ID"
+# 需求前后置关系（save → get → delete）
+run "story save-time-relations" story save-time-relations workspaceid="$WS" story-id="$STORY_ID" dst-story-id="$STORY2_ID" src-field=due dst-field=begin current-user="$AUTHOR"
+run "story time-relations"      story time-relations      workspaceid="$WS" story-id="$STORY_ID"
+run "story delete-time-relations" story delete-time-relations workspaceid="$WS" story-id="$STORY_ID" dst-story-id="$STORY2_ID" current-user="$AUTHOR"
 run "story copy"           story copy           workspaceid="$WS" src-story-id="$STORY_ID" dst-workspace-id="$WS"
 run "story batch-update"   story batch-update   workspaceid="$WS" workitems="[{\"id\":\"$STORY_ID\",\"name\":\"[CI烟测] story-batch-updated\"}]"
 

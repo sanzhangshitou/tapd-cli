@@ -3,11 +3,107 @@ import { apiPost, apiPostJson, apiGet } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson, validateCustomFields } from '../lib/utils.js'
 import { env } from '../lib/env.js'
 
+// ============================================================
+// 需求前后置关系（WorkitemTimeRelation）公共处理
+// 关系语义：src_field/dst_field 只能是 begin(开始) 或 due(结束)
+//   due   → begin : 起点需求结束后，终点需求才能开始
+//   begin → begin : 起点需求开始后，终点需求才能开始
+//   begin → due   : 起点需求开始后，终点需求才能结束
+//   due   → due   : 起点需求结束后，终点需求才能结束
+// ============================================================
+
+const TIME_FIELDS = ['begin', 'due']
+
+/** 取当前操作人：命令行 current-user > TAPD_USER_NAME > TAPD_NPC_ROLE */
+function currentUser(kv: Record<string, string>): string {
+  const user = kv['current-user'] ?? kv['current_user'] ?? env.defaultUserName ?? env.defaultAuthor
+  if (!user) {
+    console.error('错误: 缺少 current-user（执行此操作的用户 nick）')
+    process.exit(1)
+  }
+  return user
+}
+
+/**
+ * 解析前后置关系列表，支持两种输入：
+ * 1. relations=JSON数组（批量）
+ * 2. story-id + dst-story-id（单条便捷写法）
+ * @param withFields 是否包含 src_field / dst_field（删除接口不需要）
+ */
+function parseTimeRelations(
+  kv: Record<string, string>,
+  withFields: boolean,
+): Array<Record<string, string>> {
+  const raw = kv['relations'] ?? kv['relation'] ?? ''
+  const list: Array<Record<string, unknown>> = []
+
+  if (raw) {
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(raw)
+    } catch (error) {
+      console.error(`错误: relations 不是合法 JSON（${error instanceof Error ? error.message : String(error)}）`)
+      process.exit(1)
+    }
+    for (const item of Array.isArray(parsed) ? parsed : [parsed]) {
+      if (!item || typeof item !== 'object') { console.error('错误: relations 每一项必须是对象'); process.exit(1) }
+      list.push(item as Record<string, unknown>)
+    }
+  } else {
+    const srcId = kv['story-id'] ?? kv['story_id'] ?? kv['workitem-id'] ?? kv['workitem_id'] ?? ''
+    const dstId = kv['dst-story-id'] ?? kv['dst_story_id'] ?? kv['dst-workitem-id'] ?? kv['dst_workitem_id'] ?? ''
+    if (!srcId || !dstId) {
+      console.error('错误: 缺少 relations（JSON数组）或 story-id + dst-story-id')
+      process.exit(1)
+    }
+    const item: Record<string, unknown> = { workitem_id: srcId, dst_workitem_id: dstId }
+    if (withFields) {
+      item['src_field'] = kv['src-field'] ?? kv['src_field'] ?? 'due'
+      item['dst_field'] = kv['dst-field'] ?? kv['dst_field'] ?? 'begin'
+    }
+    list.push(item)
+  }
+
+  return list.map((item, i) => {
+    const workitemId = String(item['workitem_id'] ?? item['story_id'] ?? '')
+    const dstWorkitemId = String(item['dst_workitem_id'] ?? item['dst_story_id'] ?? '')
+    if (!workitemId || !dstWorkitemId) {
+      console.error(`错误: 第 ${i} 条关系缺少 workitem_id 或 dst_workitem_id`)
+      process.exit(1)
+    }
+    if (workitemId === dstWorkitemId) {
+      console.error(`错误: 第 ${i} 条关系的起点需求与终点需求相同（${workitemId}），不允许自指向`)
+      process.exit(1)
+    }
+    const relation: Record<string, string> = { workitem_id: workitemId, dst_workitem_id: dstWorkitemId }
+    if (withFields) {
+      const srcField = String(item['src_field'] ?? 'due')
+      const dstField = String(item['dst_field'] ?? 'begin')
+      if (!TIME_FIELDS.includes(srcField) || !TIME_FIELDS.includes(dstField)) {
+        console.error(`错误: 第 ${i} 条关系的 src_field/dst_field 只能是 begin 或 due，当前为 ${srcField}/${dstField}`)
+        process.exit(1)
+      }
+      relation['src_field'] = srcField
+      relation['dst_field'] = dstField
+    }
+    return relation
+  })
+}
+
+/** 把关系数组展开成 TAPD form 所需的 relations[0][xxx] 形式 */
+function flattenRelations(relations: Array<Record<string, string>>, prefix = 'relations'): Record<string, string> {
+  const params: Record<string, string> = {}
+  relations.forEach((r, i) => {
+    for (const [k, v] of Object.entries(r)) params[`${prefix}[${i}][${k}]`] = v
+  })
+  return params
+}
+
 export function registerStory(program: Command): void {
   const cmd = program.command('story').description(
     '需求管理（AddStory / ListStories / UpdateStory / CountStories / GetFields / ' +
     'Changes / CustomFields / Categories / Copy / LinkBug / GetStoryTcase / AddStoryTcase / ' +
-    'TemplateList / TemplateFields）'
+    'TemplateList / TemplateFields / TimeRelations / SaveTimeRelations / DeleteTimeRelations）'
   )
 
   cmd
@@ -341,6 +437,90 @@ export function registerStory(program: Command): void {
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
       if (!storyId) { console.error('错误: 缺少 story-id'); process.exit(1) }
       printJson(await apiGet('/stories/get_link_stories', { workspace_id: workspaceId, story_id: storyId }))
+    })
+
+  cmd
+    .command('time-relations [args...]')
+    .description(
+      '获取需求前后置关系（GET /stories/get_time_relative_stories）\n' +
+      '必填: workspaceid  story-id\n' +
+      '返回: WorkitemTimeRelation 数组（id, workitem_id, dst_workitem_id, src_field, dst_field, relation_type）\n' +
+      '说明: relation_type=before 为前置依赖，after 为后置依赖；src_field/dst_field 为 begin(开始) 或 due(结束)\n' +
+      '示例: tapd-cli story time-relations workspaceid=123 story-id=456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const storyId = kv['story-id'] ?? kv['story_id'] ?? ''
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      if (!storyId) { console.error('错误: 缺少 story-id'); process.exit(1) }
+      printJson(await apiGet('/stories/get_time_relative_stories', { workspace_id: workspaceId, story_id: storyId }))
+    })
+
+  cmd
+    .command('save-time-relations [args...]')
+    .description(
+      '新增或修改需求前后置关系（POST /stories/save_time_relations）\n' +
+      '必填: workspaceid  story-id(起点需求)  dst-story-id(终点需求)  current-user\n' +
+      '可选: src-field(begin/due，起点字段，默认 due)  dst-field(begin/due，终点字段，默认 begin)\n' +
+      '      relations(JSON数组，批量提交；传此项时忽略单组 story-id/dst-story-id)\n' +
+      '关系: due→begin 结束后开始 / begin→begin 开始后开始 / begin→due 开始后结束 / due→due 结束后结束\n' +
+      '注意: 同一对需求之间至多存在 1 条关系，重复提交会覆盖；两个需求必须在同一项目，且不能自指向\n' +
+      '示例: tapd-cli story save-time-relations workspaceid=123 story-id=456 dst-story-id=789 current-user=user1\n' +
+      '批量: tapd-cli story save-time-relations workspaceid=123 current-user=user1 ' +
+      'relations=\'[{"workitem_id":"456","dst_workitem_id":"789","src_field":"due","dst_field":"begin"}]\''
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      const relations = parseTimeRelations(kv, true)
+      if (relations.length === 0) { console.error('错误: 缺少 relations'); process.exit(1) }
+      const params: Record<string, string> = {
+        workspace_id: workspaceId,
+        current_user: currentUser(kv),
+        ...flattenRelations(relations),
+      }
+      printJson(await apiPost('/stories/save_time_relations', params))
+    })
+
+  cmd
+    .command('delete-time-relations [args...]')
+    .description(
+      '删除需求前后置关系（POST /stories/delete_time_relations）\n' +
+      '必填: workspaceid  current-user\n' +
+      '可选（两种删除模式，可混传）:\n' +
+      '      按节点: story-id(起点需求)  dst-story-id(终点需求)  或 relations(JSON数组)\n' +
+      '      按ID:   relation-ids(逗号分隔的关系ID，需先用 time-relations 查询 id)\n' +
+      '返回: data.num 为实际删除条数\n' +
+      '示例: tapd-cli story delete-time-relations workspaceid=123 story-id=456 dst-story-id=789 current-user=user1\n' +
+      '示例: tapd-cli story delete-time-relations workspaceid=123 relation-ids=1220375552000009739 current-user=user1'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+      const params: Record<string, string> = {
+        workspace_id: workspaceId,
+        current_user: currentUser(kv),
+      }
+
+      const relationIdsRaw = kv['relation-ids'] ?? kv['relation_ids'] ?? ''
+      const hasNodes = Boolean(kv['relations'] ?? kv['relation']
+        ?? kv['story-id'] ?? kv['story_id'] ?? kv['workitem-id'] ?? kv['workitem_id'])
+      if (!relationIdsRaw && !hasNodes) {
+        console.error('错误: 缺少删除条件，需传 relation-ids 或 story-id + dst-story-id 或 relations')
+        process.exit(1)
+      }
+
+      if (hasNodes) Object.assign(params, flattenRelations(parseTimeRelations(kv, false)))
+      if (relationIdsRaw) {
+        relationIdsRaw.split(',').map(s => s.trim()).filter(Boolean).forEach((id, i) => {
+          params[`relation_ids[${i}]`] = id
+        })
+      }
+
+      printJson(await apiPost('/stories/delete_time_relations', params))
     })
 
   cmd

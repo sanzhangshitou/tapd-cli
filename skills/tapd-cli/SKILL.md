@@ -50,7 +50,7 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 | 实体 | 子命令 |
 |------|--------|
 | `comment` | add / list / count |
-| `story` | add / list / update / count / fields / custom-fields / categories / category-count / related-bugs / changes / changes-count / link / get-tcase / add-tcase / copy / link-bug / unlink-bug / all-links / batch-update |
+| `story` | add / list / update / count / fields / custom-fields / categories / category-count / related-bugs / changes / changes-count / link / get-tcase / add-tcase / copy / link-bug / unlink-bug / all-links / batch-update / time-relations / save-time-relations / delete-time-relations |
 | `bug` | add / list / update / count / fields / custom-fields / changes / changes-count / related-stories / link-tcase / copy / link-bug / unlink-bug / all-links / batch-update |
 | `task` | add / list / update / count |
 | `iteration` | list |
@@ -126,6 +126,32 @@ tapd-cli story list workspaceid=12345678 v_status=规划中 limit=20
 
 预期结果：返回符合条件的需求列表，包含需求 ID、标题、状态、负责人等字段。
 
+完整调用示例：设置需求前后置关系。
+
+用户需求：让需求 B 在需求 A 结束后才能开始（`due` → `begin`）。
+
+调用命令：
+
+```bash
+tapd-cli story save-time-relations workspaceid=12345678 story-id=<A的ID> dst-story-id=<B的ID> src-field=due dst-field=begin current-user=<操作人nick>
+```
+
+参数说明：
+
+- `story-id`：起点需求 ID；`dst-story-id`：终点需求 ID，两者必须在同一项目且不能相同。
+- `src-field` / `dst-field`：只能是 `begin`（开始）或 `due`（结束），默认 `due` / `begin`。
+- 四种关系：`开始后开始`(begin→begin)、`开始后结束`(begin→due)、`结束后开始`(due→begin)、`结束后结束`(due→due)。
+- `current-user`：执行操作的用户 nick，接口必填。
+- 同一对需求之间至多 1 条关系，重复提交会覆盖已有关系。
+
+相关命令：
+
+```bash
+tapd-cli story time-relations workspaceid=12345678 story-id=<需求ID>          # 查询前后置关系（返回关系 id）
+tapd-cli story delete-time-relations workspaceid=12345678 relation-ids=<关系ID> current-user=xxx  # 按关系ID删除
+tapd-cli story delete-time-relations workspaceid=12345678 story-id=<A> dst-story-id=<B> current-user=xxx  # 按节点删除
+```
+
 完整调用示例：创建缺陷。
 
 用户需求：在项目 `12345678` 下创建一个严重级别为 `serious` 的缺陷，并分配给 `user1`。
@@ -185,6 +211,7 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID descrip
 | `tapd-cli story update id=xxx status=developing` | 更新需求状态 |
 | `tapd-cli story fields` | 查看需求字段定义 |
 | `tapd-cli story changes id=xxx` | 查看需求变更历史 |
+| `tapd-cli story time-relations story-id=xxx` | 查看需求前后置关系 |
 | `tapd-cli story batch-update ids=x,y status=developing` | 批量更新需求 |
 | `tapd-cli bug list` | 列出缺陷 |
 | `tapd-cli bug add title=标题 severity=serious current_owner=用户名` | 创建缺陷 |
