@@ -25,15 +25,18 @@ if [ -z "$LAUNCH_TMPL_ID" ]; then
   return 0 2>/dev/null || exit 0
 fi
 
+# 时间戳保证 title 唯一，重跑不冲突
+_launch_ts=$(date +%s)
+
 # 创建发布评审
 LAUNCH_ID=$(create_and_get_id "launch add" \
   launch add workspaceid="$WS" \
     creator="$AUTHOR" \
     template-id="$LAUNCH_TMPL_ID" \
-    title="[CI烟测] launch-$(date +%s)")
+    title="[CI烟测] launch-$_launch_ts")
 
 # 更新标题
-run "launch update (title)"   launch update workspaceid="$WS" id="$LAUNCH_ID" title="[CI烟测] launch-updated"
+run "launch update (title)"   launch update workspaceid="$WS" id="$LAUNCH_ID" title="[CI烟测] launch-updated-$_launch_ts"
 
 # 获取日志
 run "launch logs"             launch logs   workspaceid="$WS" form-id="$LAUNCH_ID"

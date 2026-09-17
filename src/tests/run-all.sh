@@ -1,6 +1,19 @@
 #!/usr/bin/env bash
 set -e
 
+# 自动加载仓库根目录 .env（格式：KEY: VALUE），显式设置的环境变量优先
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+if [ -f "$ROOT_DIR/.env" ] && [ -z "${TAPD_TOKEN:-}" ]; then
+  while IFS= read -r line; do
+    case "$line" in
+      ''|\#*) continue ;;
+      *:*) key="${line%%:*}"; val="${line#*: }"
+           [ -n "$key" ] && [ -n "$val" ] && export "$key=$val" ;;
+    esac
+  done < "$ROOT_DIR/.env"
+  echo "ℹ 已从 .env 加载环境变量（endpoint=${TAPD_API_ENDPOINT:-} workspace=${TAPD_WORKSPACE_IDS:-}）"
+fi
+
 NODE=${NODE:-node}
 CLI=${CLI:-skills/tapd-cli/scripts/tapd-cli.cjs}
 WS=${WS:-${TAPD_WORKSPACE_IDS}}
