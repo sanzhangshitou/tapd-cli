@@ -81,3 +81,33 @@ create_and_get_id() {
   echo "---" >&2
   echo "$id"
 }
+# 从 CLI JSON 输出中按字段路径取值（JSON 走 stdin）
+# 支持 {data:[{Bug:{field}}}]、{data:{Bug:{field}}}、{data:{field}} 等结构
+# 用法: printf '%s' "$json" | cli_field <字段名> [实体名]
+cli_field() {
+  local field="$1" entity="${2:-Bug}"
+  "$NODE" -e '
+    const field = process.argv[1], entity = process.argv[2];
+    const read = require("fs").readFileSync("/dev/stdin", "utf8");
+    let d;
+    try { d = JSON.parse(read) } catch { process.exit(0) }
+    d = d && d.data !== undefined ? d.data : d;
+    let node = d;
+    if (Array.isArray(node)) node = node[0];
+    if (node && node[entity]) node = node[entity];
+    if (node && node[field] !== undefined && node[field] !== null) {
+      process.stdout.write(String(node[field]));
+    }
+  ' "$field" "$entity"
+}
+
+# 断言两值相等，不等则退出 1
+# 用法: assert_eq <说明> <实际> <期望>
+assert_eq() {
+  local desc="$1" actual="$2" expected="$3"
+  if [ "$actual" != "$expected" ]; then
+    echo "❌ $desc  实际=\"$actual\" 期望=\"$expected\"" >&2
+    exit 1
+  fi
+  echo "✅ $desc ($actual)" >&2
+}

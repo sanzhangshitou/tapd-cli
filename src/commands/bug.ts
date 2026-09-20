@@ -18,7 +18,9 @@ export function registerBug(program: Command): void {
       '      severity(fatal/serious/normal/prompt/advice)\n' +
       '      current_owner  cc  reporter  participator  te  de  fixer  confirmer\n' +
       '      description(HTML)  deadline(YYYY-MM-DD)  iteration_id  module  feature\n' +
-      '      version_report  resolution  label  effort\n' +
+      '      version_report  version_fix  version_test  version_close\n' +
+      '      resolution  label  effort  source  origin_bug_id\n' +
+      '      custom_field_*（随项目配置）\n' +
       '示例: tapd-cli bug add workspaceid=123 title="登录崩溃" severity=serious current_owner=user1'
     )
     .action(async (rawArgs: string[]) => {
@@ -56,7 +58,14 @@ export function registerBug(program: Command): void {
       '可选: title  status  v_status  severity  priority_label  current_owner\n' +
       '      resolution(fixed/ignore/duplicated/failed/intentional/...)\n' +
       '      description(HTML)  deadline  current_user  keep_owner(0/1)  label\n' +
-      '示例: tapd-cli bug update workspaceid=123 id=456 status=resolved resolution=fixed'
+      '      iteration_id  module  feature  version_report  version_fix\n' +
+      '      version_test  version_close  fixer  te  de  cc  participator\n' +
+      '      reporter  effort  remark  origin_bug_id  source\n' +
+      '      custom_field_*（随项目配置）\n' +
+      '说明: 除 id 外所有 key=value 参数原样透传给原生 API，上面仅为常用字段；\n' +
+      '      官方文档未列 iteration_id，但实测原生 API 支持，可用于补挂/调整迭代\n' +
+      '示例: tapd-cli bug update workspaceid=123 id=456 status=resolved resolution=fixed\n' +
+      '      tapd-cli bug update workspaceid=123 id=456 iteration_id=789'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
