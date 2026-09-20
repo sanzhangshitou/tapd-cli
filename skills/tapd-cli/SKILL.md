@@ -61,6 +61,7 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 | `tcase` | add / batch-add / list / update / count / fields / categories / add-category / execute / assign / result / link-plan / remove-from-plan / unlink-story / count-by-category / category-count / custom-fields / story-by-tcase / import-xmind |
 | `testplan` | add / list / update / count / details / progress / tcases / bugs / stories / link-story / unlink-story / by-iteration / fields / tcase-relation |
 | `user` | info / workspaces |
+| `notify` | wecom / check |
 
 ## 输入约束
 
@@ -90,6 +91,8 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 | `TAPD_CONTEXT` | 否 | 当前上下文链接或描述 |
 | `TAPD_NPC_QUERY` | 否 | NPC 收到的原始用户输入 |
 | `TAPD_CLI_LOG` | 否 | 日志模式：`1` / `text` / `json` / `silent`，默认 `silent` |
+| `TAPD_WECOM_WEBHOOK` | 否 | 企业微信机器人 webhook，`notify wecom` 默认取此变量 |
+| `TAPD_WECOM_WEBHOOK_ENV` | 否 | 自定义 webhook 环境变量名（默认 `TAPD_WECOM_WEBHOOK`） |
 
 调用命令前**优先使用系统已注入的环境变量** 作为实体 ID / 项目 ID / 评论 ID 等参数
 
@@ -199,6 +202,33 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID descrip
 tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID description='<b class="at-who" contenteditable="false" data-userid="lisi" data-type="user">@lisi</b> 请查收'
 ```
 
+### 发送通知（企业微信机器人）
+
+用户要求「提个 Issue 通知我」「构建失败发个提醒」「发企业微信消息」等场景时，用 `notify wecom`。
+
+```bash
+# 消息内容：位置参数 / content= / file= / stdin（位置参数传 - 表示读管道）
+tapd-cli notify wecom "## 构建成功
+> 流水线: tapd-cli" webhook=$TAPD_WECOM_WEBHOOK
+
+tapd-cli notify wecom file=/tmp/msg.md
+echo "纯文本" | tapd-cli notify wecom - msgtype=text
+```
+
+参数说明：
+
+- `webhook`：企微机器人 webhook 地址，**必须是 https**；省略时读环境变量 `TAPD_WECOM_WEBHOOK`。
+- `msgtype`：消息类型，默认 `markdown`；`text` 才支持 `mentioned-list` / `mentioned-mobile-list`。
+- `mentioned-list` / `mentioned-mobile-list`：逗号分隔的成员 ID / 手机号，传 `@all` 提醒所有人。
+- `other=<JSON>`：直接透传整个消息体，优先级最高。
+
+约束：
+
+- **Content 里出现 `key=value` 形态的文本要放进 `content=`**，否则会被当成参数解析。
+  例如 `content="耗时=30s"` 或改用 `file=`。
+- markdown 消息不支持 @ 提醒；需要 @ 时改用 `msgtype=text`。
+- 输出只回显「发送是否成功」，**禁止把 webhook 明文打印给用户**（含 key）。
+
 ### 快捷命令
 
 | 命令 | 作用 |
@@ -229,6 +259,8 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID descrip
 | `tapd-cli testplan progress id=xxx` | 查看测试计划执行进度 |
 | `tapd-cli user info` | 查询当前用户信息 |
 | `tapd-cli user workspaces` | 列出当前用户有权限的所有项目 |
+| `tapd-cli notify wecom "内容"` | 发送企业微信机器人通知 |
+| `tapd-cli notify wecom "内容" msgtype=text mentioned-list=@all` | 纯文本通知并 @ 所有人 |
 
 ## 已知限制
 

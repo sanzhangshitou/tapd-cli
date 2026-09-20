@@ -38,6 +38,7 @@ TAPD OpenAPI 命令行工具，将 TAPD 平台的全量 OpenAPI 封装为 `tapd-
 | `attachment` | list / by-entity / download / upload / upload-image / upload-image-base64 / get-image |
 | `document`   | list / upload / download |
 | `user`       | info / workspaces / members |
+| `notify`     | wecom / check |
 | `self`       | update / check |
 
 ## 环境变量
@@ -61,6 +62,8 @@ TAPD OpenAPI 命令行工具，将 TAPD 平台的全量 OpenAPI 封装为 `tapd-
 | `TAPD_COMMENT_LOCATION`  | 否 | 评论来源位置标识 |
 | `TAPD_NPC_QUERY`         | 否 | NPC 收到的原始用户输入 |
 | `TAPD_CLI_LOG`           | 否 | 日志模式：`1`/`text`（文本）、`json`（JSON）、`silent`（默认） |
+| `TAPD_WECOM_WEBHOOK`     | 否 | 企业微信机器人 webhook，`notify wecom` 未传 `webhook=` 时使用 |
+| `TAPD_WECOM_WEBHOOK_ENV` | 否 | 改用自定义环境变量名读取 webhook（默认 `TAPD_WECOM_WEBHOOK`） |
 
 ```bash
 export TAPD_API_ENDPOINT=https://api.tapd.cn
@@ -111,6 +114,19 @@ tapd-cli timesheet list workspaceid=12345678 owner=user1
 
 # 查询当前用户
 tapd-cli user info
+
+# 发送企业微信机器人通知
+export TAPD_WECOM_WEBHOOK="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx"
+tapd-cli notify wecom "## 构建成功
+> 流水线: tapd-cli
+> 查看: [日志](https://cnb.cool/xxx)"
+
+# 纯文本 + @所有人
+tapd-cli notify wecom "有人提单了" msgtype=text mentioned-list=@all
+
+# 消息内容来自文件 / stdin
+tapd-cli notify wecom file=/tmp/msg.md
+echo "纯文本" | tapd-cli notify wecom - msgtype=text
 ```
 
 ### 查看帮助

@@ -43,6 +43,7 @@ source "$DIR/modules/tcase.sh"       # 依赖: TP_ID  输出: TCASE_ID CAT_ID
 source "$DIR/modules/attachment.sh"  # 依赖: STORY_ID
 source "$DIR/modules/release.sh"     # 输出: RELEASE_ID
 source "$DIR/modules/launch.sh"      # 输出: LAUNCH_ID
+source "$DIR/modules/notify.sh"      # 无依赖
 
 echo ""
 echo "========================================"

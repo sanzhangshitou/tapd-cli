@@ -14,6 +14,7 @@
 - iterations: listiterations
 - users: getuserinfo, listworkspaces
 - wikis, tcases, timesheets, attachments
+- notify: wecom（企业微信机器人 webhook 通知，不走 TAPD OpenAPI）
 
 ## 测试环境 TAPD 环境变量
 ```bash
@@ -39,6 +40,7 @@ tapd-cli bug --add workspaceid=49629175 title="bug标题" description="<p>内容
 tapd-cli comment --add workspaceid=49629175 entry-type=stories entry-id=xxx description="内容"
 tapd-cli iteration --list workspaceid=49629175
 tapd-cli user --info workspaceid=49629175
+tapd-cli notify wecom "构建完成" webhook=$TAPD_WECOM_WEBHOOK
 ```
 
 ## API 基础信息
