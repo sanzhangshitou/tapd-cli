@@ -223,6 +223,7 @@ $:
             msgType: markdown
             content: |
               > **$CNB_BUILD_USER重新打开了一个issue**
+              > **仓  库:** $CNB_REPO_NAME
               > **标  题:** $CNB_ISSUE_TITLE
               > **发起人:** $CNB_ISSUE_OWNER
               > **查  看:** [$CNB_EVENT_URL]($CNB_EVENT_URL)
@@ -238,6 +239,7 @@ $:
             msgType: markdown
             content: |
               > **有人@NPC啦**
+              > **仓  库:** $CNB_REPO_NAME
               > **NPC 角色:** $CNB_NPC_NAME
               > **标  题:** $CNB_ISSUE_TITLE
               > **触发人:** $CNB_BUILD_USER
