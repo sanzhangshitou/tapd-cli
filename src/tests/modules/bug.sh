@@ -11,6 +11,16 @@ BUG_ID=$(create_and_get_id "bug add" \
   bug add workspaceid="$WS" title="[CI烟测] bug-$(date +%s)" reporter="$AUTHOR")
 
 run "bug update"           bug update          workspaceid="$WS" id="$BUG_ID" title="[CI烟测] bug-updated"
+# 回归：bug update 必须支持 iteration_id（原生 API 支持，官方文档未列）
+# 依赖 iteration 模块提供 ITER_ID；未提供时跳过，避免误报
+if [ -n "$ITER_ID" ]; then
+  run "bug update iteration_id" bug update workspaceid="$WS" id="$BUG_ID" iteration_id="$ITER_ID"
+  BUG_ITER=$("$NODE" "$CLI" bug list workspaceid="$WS" id="$BUG_ID" fields=iteration_id 2>/dev/null \
+    | extract_json | cli_field iteration_id)
+  assert_eq "bug update iteration_id 回读一致" "$BUG_ITER" "$ITER_ID"
+else
+  echo "⚠ bug update iteration_id 跳过（未获取到 ITER_ID）"
+fi
 run "bug link-tcase"       bug link-tcase      workspaceid="$WS" bug-id="$BUG_ID"
 run "bug changes"          bug changes         workspaceid="$WS" bug-id="$BUG_ID"
 run "bug changes-count"    bug changes-count   workspaceid="$WS" bug-id="$BUG_ID"

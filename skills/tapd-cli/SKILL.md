@@ -216,6 +216,7 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID descrip
 | `tapd-cli bug list` | 列出缺陷 |
 | `tapd-cli bug add title=标题 severity=serious current_owner=用户名` | 创建缺陷 |
 | `tapd-cli bug update id=xxx status=closed` | 更新缺陷状态 |
+| `tapd-cli bug update id=xxx iteration_id=yyy` | 补挂/调整缺陷所属迭代 |
 | `tapd-cli task list` | 列出任务 |
 | `tapd-cli task add name=标题` | 创建任务 |
 | `tapd-cli iteration list` | 列出迭代 |
@@ -229,6 +230,14 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID descrip
 | `tapd-cli testplan progress id=xxx` | 查看测试计划执行进度 |
 | `tapd-cli user info` | 查询当前用户信息 |
 | `tapd-cli user workspaces` | 列出当前用户有权限的所有项目 |
+
+## 缺陷字段透传说明
+
+- `bug add` / `bug update` / `bug list` 除 `workspaceid`、`id`（`add` 为 `title`）外，所有 `key=value` 参数都原样透传给 TAPD 原生 API。
+- 因此**官方文档未列出的字段同样可用**，典型例子是 `iteration_id`：
+  - [更新缺陷](https://open.tapd.cn/document/api-doc/API%E6%96%87%E6%A1%A3/api_reference/bug/update_bug.html) 参数表未列 `iteration_id`，但原生 API 实测支持，可事后补挂/调整迭代。
+  - 用法：`tapd-cli bug update workspaceid=123 id=456 iteration_id=789`
+- `--help` 里列出的只是常用字段，不是白名单；缺字段时优先直接尝试传入，再用 `bug list fields=xxx` 回读校验。
 
 ## 已知限制
 
