@@ -60,6 +60,7 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 | `document` | list / upload / download |
 | `tcase` | add / batch-add / list / update / count / fields / categories / add-category / execute / assign / result / link-plan / remove-from-plan / unlink-story / count-by-category / category-count / custom-fields / story-by-tcase / import-xmind |
 | `testplan` | add / list / update / count / details / progress / tcases / bugs / stories / link-story / unlink-story / by-iteration / fields / tcase-relation |
+| `checklist` | add / list / update / delete |
 | `user` | info / workspaces |
 
 ## 输入约束

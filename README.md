@@ -37,6 +37,7 @@ TAPD OpenAPI 命令行工具，将 TAPD 平台的全量 OpenAPI 封装为 `tapd-
 | `timesheet`  | add / list / update / count |
 | `attachment` | list / by-entity / download / upload / upload-image / upload-image-base64 / get-image |
 | `document`   | list / upload / download |
+| `checklist`  | add / list / update / delete |
 | `user`       | info / workspaces / members |
 | `self`       | update / check |
 

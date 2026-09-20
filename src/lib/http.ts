@@ -131,6 +131,14 @@ export async function apiGetSafe(path: string, params: Record<string, string>): 
   }
 }
 
+export async function apiDelete(path: string, params: Record<string, string>): Promise<unknown> {
+  const { endpoint, token } = getAuth()
+  const url = `${endpoint}${path}?${new URLSearchParams(params)}`
+  const t0 = Date.now()
+  const resp = await fetch(url, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
+  return handleResponse(resp, t0, url, 'DELETE')
+}
+
 export async function apiPost(path: string, params: Record<string, string>): Promise<unknown> {
   const { endpoint, token } = getAuth()
   const url = `${endpoint}${path}`

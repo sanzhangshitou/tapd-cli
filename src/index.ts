@@ -26,6 +26,7 @@ import { registerTestplan }   from './commands/testplan.js'
 import { registerRelease }    from './commands/release.js'
 import { registerLaunch }     from './commands/launch.js'
 import { registerSelf, backgroundCheck } from './commands/self.js'
+import { registerChecklist } from './commands/checklist.js'
 
 const program = new Command()
 program
@@ -34,7 +35,7 @@ program
     'TAPD OpenAPI CLI 工具\n\n' +
     '实体：comment | story | bug | task | iteration | user |\n' +
     '       wiki | timesheet | attachment | document | tcase | testplan |\n' +
-    '       release | launch\n\n' +
+    '       release | launch | checklist\n\n' +
     '参数格式：key=value（如 workspaceid=57724115 name="标题"）\n\n' +
     '环境变量：\n' +
     '  TAPD_API_ENDPOINT   API 端点（必须）\n' +
@@ -76,6 +77,7 @@ registerTestplan(program)
 registerRelease(program)
 registerLaunch(program)
 registerSelf(program)
+registerChecklist(program)
 
 // ─── 兼容 `<entity> --add/--list/...` 语法 ────────────────────────────────────
 const ACTION_FLAGS = new Set([
@@ -87,6 +89,7 @@ const ACTION_FLAGS = new Set([
   '--link-story', '--unlink-story', '--link-plan', '--by-iteration',
   '--execute', '--assign', '--result', '--remove-from-plan',
   '--count-by-category', '--category-count', '--custom-fields', '--link-tcase',
+  '--delete',
 ])
 
 // 保留的 commander 元选项（不参与 --key=value → key=value 转换）
