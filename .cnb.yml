@@ -207,6 +207,7 @@ $:
             msgType: markdown
             content: |
               > **有人提issue啦**
+              > **仓  库:** $CNB_REPO_NAME
               > **标  题:** $CNB_ISSUE_TITLE
               > **发起人:** $CNB_ISSUE_OWNER
               > **查  看:** [$CNB_EVENT_URL]($CNB_EVENT_URL)
