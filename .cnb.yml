@@ -189,3 +189,55 @@ main:
     - docker:
         <<: *docker
       stages: *stages_build_and_release
+
+# ============== 仓库级事件（Issue 提醒 / 通知） ==============
+# 说明：issue.* 只能配置在 $ 兜底分支下
+# 引用方式参考 tapd.cn/feedback 仓库：
+#   - 机器人 webhook 存于密钥仓库 tapd.cn/secrets，通过 imports 注入为环境变量
+#   - 具体环境变量名以密钥仓库 hook.yml 中的定义为准
+$:
+  # 有人提新 Issue → 通知企微群
+  issue.open:
+    - stages:
+        - name: issue-notice
+          image: tencentcom/wecom-message
+          imports: https://cnb.cool/tapd.cn/secrets/-/blob/main/hook.yml
+          settings:
+            robot: $CUSTOM_SERVICE_ROBOT
+            msgType: markdown
+            content: |
+              > **有人提issue啦**
+              > **标  题:** $CNB_ISSUE_TITLE
+              > **发起人:** $CNB_ISSUE_OWNER
+              > **查  看:** [$CNB_EVENT_URL]($CNB_EVENT_URL)
+
+  # 有人重新打开 Issue → 通知企微群
+  issue.reopen:
+    - stages:
+        - name: issue-notice
+          image: tencentcom/wecom-message
+          imports: https://cnb.cool/tapd.cn/secrets/-/blob/main/hook.yml
+          settings:
+            robot: $CUSTOM_SERVICE_ROBOT
+            msgType: markdown
+            content: |
+              > **$CNB_BUILD_USER重新打开了一个issue**
+              > **标  题:** $CNB_ISSUE_TITLE
+              > **发起人:** $CNB_ISSUE_OWNER
+              > **查  看:** [$CNB_EVENT_URL]($CNB_EVENT_URL)
+
+  # 有人在 Issue 评论中 @NPC → 通知企微群
+  issue.comment@npc:
+    - stages:
+        - name: issue-comment
+          image: tencentcom/wecom-message
+          imports: https://cnb.cool/tapd.cn/secrets/-/blob/main/hook.yml
+          settings:
+            robot: $CUSTOM_SERVICE_ROBOT
+            msgType: markdown
+            content: |
+              > **有人@NPC啦**
+              > **NPC 角色:** $CNB_NPC_NAME
+              > **标  题:** $CNB_ISSUE_TITLE
+              > **触发人:** $CNB_BUILD_USER
+              > **查  看:** [$CNB_EVENT_URL]($CNB_EVENT_URL)
