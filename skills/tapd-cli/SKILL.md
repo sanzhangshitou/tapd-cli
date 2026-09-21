@@ -40,8 +40,9 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 
 - 用户说“项目文档”“项目文档库”“文档库”时，必须使用 `document`，禁止使用 `wiki`。
 - 用户说“把需求/缺陷/任务附件转存到项目文档”时，必须下载附件原文件后执行 `document upload`，保留原文件名和原始内容；禁止创建 Wiki 页面代替。
+- 同一份文档或 Wiki 已存在且此前转存成功时，禁止重复生成、重复上传相同文件；必须先查询确认（`document list` / `wiki list`），再执行 `document relate` 把已有文档 / 文档目录 / Wiki 关联到目标需求、缺陷或任务。一份文档可关联到多个工作项；仅当文档不存在、此前转存或上传失败、或内容需要更新时，才允许重新生成 / 上传。
 - 仅当用户明确说“Wiki”“Wiki 页面”或明确要求创建在线可编辑页面时，才使用 `wiki`。
-- 执行附件转存前，必须阅读 `references/documents.md` 中的“附件转存到项目文档库”流程。
+- 执行附件转存、复用已有文档或关联文档前，必须阅读 `references/documents.md` 中的“附件转存到项目文档库”“复用已有文档，避免重复上传”流程。
 
 ## 能力边界
 
@@ -57,7 +58,7 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 | `wiki` | add / list / update / count |
 | `timesheet` | add / list / update / count |
 | `attachment` | list / by-entity / download / upload / upload-image / upload-image-base64 / get-image |
-| `document` | list / upload / download |
+| `document` | list / upload / download / relate |
 | `tcase` | add / batch-add / list / update / count / fields / categories / add-category / execute / assign / result / link-plan / remove-from-plan / unlink-story / count-by-category / category-count / custom-fields / story-by-tcase / import-xmind |
 | `testplan` | add / list / update / count / details / progress / tcases / bugs / stories / link-story / unlink-story / by-iteration / fields / tcase-relation |
 | `checklist` | add / list / update / delete |
@@ -227,6 +228,7 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID descrip
 | `tapd-cli document list workspaceid=xxx` | 查询项目文档列表 |
 | `tapd-cli document upload workspaceid=xxx file=路径 folder-id=xxx` | 上传文件到项目文档库 |
 | `tapd-cli document download workspaceid=xxx id=xxx output=路径` | 下载上传类文档的原文件 |
+| `tapd-cli document relate workspaceid=xxx entity-id=xxx relate-entry-id=xxx` | 将已有文档/文档目录/Wiki 关联到需求、缺陷或任务 |
 | `tapd-cli tcase import-xmind file=路径 creator=用户名` | 从 `.xmind` 文件导入测试用例 |
 | `tapd-cli testplan progress id=xxx` | 查看测试计划执行进度 |
 | `tapd-cli user info` | 查询当前用户信息 |

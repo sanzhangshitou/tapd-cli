@@ -42,6 +42,26 @@ tapd-cli document upload workspaceid=51199303 file=/tmp/2.pdf folder-id=11511993
 - 同一文件夹内不得存在同名文件。
 - 成功结果中的 `data.Document.id` 是后续下载使用的文档 ID。
 
+## 关联文档 / 文档目录 / Wiki 到业务对象
+
+执行：
+
+```bash
+tapd-cli document relate workspaceid=51199303 entity-id=需求ID relate-entry-id=文档ID entity-type=story relate-type=Document
+```
+
+该命令调用 `POST /attachments/relate_document`，只写入关联关系，不拷贝、不移动文档文件。
+
+约束：
+
+- `workspaceid` 为业务对象所属项目；`entity-id` 为需求 / 缺陷 / 任务 ID。
+- `entity-type` 取值 `story`（默认）、`bug`、`task`；`relate-type` 取值 `Document`（默认）、`DocumentFolder`、`Wiki`。
+- `relate-entry-id` 为被关联的文档 ID、文档目录 ID 或 Wiki ID，必须已存在。
+- Wiki 跨项目关联时传入 `selected-workspace-id`（被关联文档 / Wiki 所属项目），默认与 `workspaceid` 相同。
+- 一次只创建一条关联关系；同一文档重复关联到同一对象时返回已有关联记录 ID，不会产生重复数据。
+- 成功响应中 `data.attachment_id` 为关联关系记录 ID，`data.success` 为 `1` 表示成功。
+- 用户要求“把项目文档/文档目录/Wiki 关联到某个需求、缺陷或任务”时使用该命令；若用户要求的是把实体附件内容保存进文档库，仍按“附件转存到项目文档库”流程执行。
+
 ## 附件转存到项目文档库
 
 按以下顺序执行，不得改为创建 Wiki：
@@ -69,6 +89,33 @@ tapd-cli document upload workspaceid=51199303 file=/安全临时目录/原文件
 
 7. 仅在响应 `status=1` 且返回 `data.Document.id` 后报告成功，同时报告文档名和文档 ID。不要把 Wiki ID 或 Wiki 链接当作项目文档结果。
 8. 删除临时文件。若下载或上传失败，明确报告失败步骤；不得转而创建 Wiki 作为降级方案。
+
+## 复用已有文档，避免重复上传
+
+需求、缺陷或任务需要某份文档时，必须先判断该文档是否已存在；已存在则复用关联，禁止重新生成或重复上传相同文件。
+
+按以下顺序执行：
+
+1. 查询目标文档是否已存在，按对象类型选择查询命令：
+   - 本项目文档库文件：`tapd-cli document list workspaceid=<项目ID>`，在返回结果中按文档名 / 文档 ID 匹配。
+   - Wiki 页面：`tapd-cli wiki list workspaceid=<项目ID> name=<关键词>`，按页面标题匹配。
+   - 当前工作项已有的文档关联：`tapd-cli attachment by-entity workspaceid=<项目ID> entry-id=<工作项ID>`。
+2. 命中已有文档 → 直接建立关联，不重新生成、不重新上传：
+
+```bash
+tapd-cli document relate workspaceid=<项目ID> entity-id=<目标工作项ID> relate-entry-id=<已存在的文档或Wiki ID> entity-type=story relate-type=Document
+```
+
+- 关联对象是项目文档时用 `relate-type=Document`，文档目录用 `relate-type=DocumentFolder`，Wiki 页面用 `relate-type=Wiki`。
+- 同一份文档可以关联到多个需求、缺陷或任务；重复关联同一对象不会产生重复数据，接口返回已有关联记录 ID。
+- 用户说“项目文档”“项目文档库”“文档库”时，必须关联 `Document` / `DocumentFolder`，不得改用 `Wiki` 绕过。
+3. 只有以下情况才允许重新生成或上传文档：
+   - 查询确认文档 / Wiki 不存在（从未生成，或已被删除）。
+   - 此前的转存或上传失败，且已明确失败原因。
+   - 已有文档内容已过期，且用户明确要求更新。
+4. 关联失败时，报告失败原因和下一步可执行命令；不得把“重新上传一份相同文件”“新建 Wiki 页面”“改用 Wiki 代替项目文档”作为降级方案。
+
+判断依据：本工作项或其它工作项此前已生成并成功转存的目标文档 / Wiki 都算“已存在”，可直接关联；不要因为当前工作项下看不到文件就重新上传一份。
 
 ## 下载上传类文档
 

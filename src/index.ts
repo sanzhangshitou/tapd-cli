@@ -89,7 +89,7 @@ const ACTION_FLAGS = new Set([
   '--link-story', '--unlink-story', '--link-plan', '--by-iteration',
   '--execute', '--assign', '--result', '--remove-from-plan',
   '--count-by-category', '--category-count', '--custom-fields', '--link-tcase',
-  '--delete',
+  '--delete', '--relate',
 ])
 
 // 保留的 commander 元选项（不参与 --key=value → key=value 转换）

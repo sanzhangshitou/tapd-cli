@@ -1,6 +1,7 @@
 import { Command } from 'commander'
 import { apiDownload, apiGet, apiPost, apiPostFile } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
+import { env } from '../lib/env.js'
 
 export function registerAttachment(program: Command): void {
   const cmd = program.command('attachment').description(
@@ -158,8 +159,15 @@ export function registerAttachment(program: Command): void {
     })
 }
 
+/** relate_document 允许的业务对象类型（与接口文档取值一致，仅小写） */
+const RELATE_ENTITY_TYPES = ['story', 'bug', 'task']
+/** relate_document 允许的关联类型（接口文档区分大小写） */
+const RELATE_TYPES = ['Document', 'DocumentFolder', 'Wiki']
+
 export function registerDocument(program: Command): void {
-  const cmd = program.command('document').description('项目文档管理（ListDocuments / UploadDocument / DownloadDocument）')
+  const cmd = program.command('document').description(
+    '项目文档管理（ListDocuments / UploadDocument / DownloadDocument / RelateDocument）'
+  )
 
   cmd
     .command('list [args...]')
@@ -183,6 +191,7 @@ export function registerDocument(program: Command): void {
       '必填: workspaceid  file(本地文件路径)\n' +
       '可选: folder-id（不传或传 0 表示根目录）\n' +
       '限制: 每次一个非空文件；同一文件夹不能有同名文件\n' +
+      '提示: 文档库中已存在同一文件时，优先用 `document relate` 关联复用，不要重复上传\n' +
       '示例: tapd-cli document upload workspaceid=51199303 file=/tmp/2.pdf folder-id=1151199303001000022'
     )
     .action(async (rawArgs: string[]) => {
@@ -216,5 +225,58 @@ export function registerDocument(program: Command): void {
       if (!output) { console.error('错误: 缺少 output（本地保存路径）'); process.exit(1) }
       const overwrite = kv['overwrite'] === '1' || kv['overwrite'] === 'true'
       printJson(await apiDownload('/documents/download', { workspace_id: workspaceId, id }, output, overwrite))
+    })
+
+  cmd
+    .command('relate [args...]')
+    .description(
+      '将已有文档 / 文档目录 / Wiki 关联到需求、缺陷或任务（POST /attachments/relate_document）\n' +
+      '必填: workspaceid  entity-id  relate-entry-id\n' +
+      '可选: entity-type(story 默认 / bug / task)  relate-type(Document 默认 / DocumentFolder / Wiki)\n' +
+      '      selected-workspace-id(被关联文档或 Wiki 所属项目；Wiki 跨项目关联时传入)\n' +
+      '      current-user(操作人昵称)\n' +
+      '说明: 只写关联关系，不拷贝文件；一次只能关联一条；重复关联返回已有关联记录 ID\n' +
+      '提示: 同一份文档 / Wiki 要挂到多个需求、缺陷或任务时，用本命令关联即可，禁止重复上传相同文件\n' +
+      '示例: tapd-cli document relate workspaceid=123 entity-id=456 relate-entry-id=789 \\\n' +
+      '              entity-type=story relate-type=Document'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const workspaceId = wsId(kv)
+      const entityId = kv['entity-id'] ?? kv['entity_id'] ?? ''
+      const relateEntryId = kv['relate-entry-id'] ?? kv['relate_entry_id'] ?? ''
+      const entityTypeRaw = (kv['entity-type'] ?? kv['entity_type'] ?? 'story').toLowerCase()
+      const relateTypeRaw = kv['relate-type'] ?? kv['relate_type'] ?? 'Document'
+      const selectedWorkspaceId = kv['selected-workspace-id'] ?? kv['selected_workspace_id'] ?? ''
+      const currentUser = kv['current-user'] ?? kv['current_user'] ?? env.defaultUserName ?? env.defaultAuthor
+
+      const entityType = RELATE_ENTITY_TYPES.find(t => t === entityTypeRaw) ?? ''
+      const relateType = RELATE_TYPES.find(t => t.toLowerCase() === relateTypeRaw.toLowerCase()) ?? ''
+
+      const errors: string[] = []
+      if (!workspaceId) errors.push('  ✗ workspaceid        — 业务对象所属项目 ID（或设置 TAPD_WORKSPACE_IDS 环境变量）')
+      if (!entityId) errors.push('  ✗ entity-id          — 业务对象 ID（需求 / 缺陷 / 任务）')
+      if (!relateEntryId) errors.push('  ✗ relate-entry-id    — 关联的文档 / 文档目录 / Wiki ID')
+      if (!entityType) errors.push(`  ✗ entity-type        — 取值仅支持 ${RELATE_ENTITY_TYPES.join(' / ')}（当前 "${entityTypeRaw}"）`)
+      if (!relateType) errors.push(`  ✗ relate-type        — 取值仅支持 ${RELATE_TYPES.join(' / ')}（当前 "${relateTypeRaw}"）`)
+
+      if (errors.length > 0) {
+        console.error('错误: 参数校验失败：\n' + errors.join('\n'))
+        console.error('\n完整示例:')
+        console.error('  tapd-cli document relate workspaceid=10104801 entity-id=1010104801854919725 \\')
+        console.error('          entity-type=story relate-entry-id=1010104801000001234 relate-type=Document')
+        process.exit(1)
+      }
+
+      const params: Record<string, string> = {
+        workspace_id: workspaceId,
+        entity_id: entityId,
+        relate_entry_id: relateEntryId,
+        entity_type: entityType,
+        relate_type: relateType,
+      }
+      if (selectedWorkspaceId) params['selected_workspace_id'] = selectedWorkspaceId
+      if (currentUser) params['current_user'] = currentUser
+      printJson(await apiPost('/attachments/relate_document', params))
     })
 }
