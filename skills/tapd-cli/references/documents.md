@@ -90,6 +90,38 @@ tapd-cli document upload workspaceid=51199303 file=/安全临时目录/原文件
 7. 仅在响应 `status=1` 且返回 `data.Document.id` 后报告成功，同时报告文档名和文档 ID。不要把 Wiki ID 或 Wiki 链接当作项目文档结果。
 8. 删除临时文件。若下载或上传失败，明确报告失败步骤；不得转而创建 Wiki 作为降级方案。
 
+## 任务产出文件交付到工作项
+
+任务执行中生成的文件需要交付到需求、缺陷或任务时，先按扩展名判断交付方式（不区分大小写）：
+
+- 命中以下类型的文件，禁止用 `attachment upload` 作为工作项附件上传，必须放入项目文档库或创建 Wiki，再用 `document relate` 关联：
+  - 办公文档 / PDF：`doc` `docx` `wps` `wpt` `et` `ett` `xls` `xlsx` `ppt` `pptx` `pdf`
+  - 文本 / 网页：`txt` `html` `htm` `xml` `log`
+  - 图片：`bmp` `jpg` `jpeg` `png` `gif`
+- 其它类型（如 `zip`、`xmind`、`mp4`）不受限，仍按原方式上传附件。
+
+执行流程（二选一）：
+
+1. 项目文档库（优先）：
+
+```bash
+tapd-cli document upload workspaceid=<项目ID> file=<文件路径>
+tapd-cli document relate workspaceid=<项目ID> entity-id=<工作项ID> relate-entry-id=<文档ID> entity-type=story relate-type=Document
+```
+
+2. Wiki（纯文本内容优先，可不落盘直接写正文）：
+
+```bash
+tapd-cli wiki add workspaceid=<项目ID> name="<标题>" creator=<创建人> markdown_description="<内容>"
+tapd-cli document relate workspaceid=<项目ID> entity-id=<工作项ID> relate-entry-id=<Wiki ID> entity-type=story relate-type=Wiki
+```
+
+约束：
+
+- `entity-type` 按目标对象传：需求 `story`（默认）、缺陷 `bug`、任务 `task`。
+- 同一份文档 / Wiki 要挂到多个工作项时，只做 `document relate` 复用，禁止重复上传。
+- 文件类型无法判断或目标 ID 缺失时先确认，不得默认走附件上传。
+
 ## 复用已有文档，避免重复上传
 
 需求、缺陷或任务需要某份文档时，必须先判断该文档是否已存在；已存在则复用关联，禁止重新生成或重复上传相同文件。

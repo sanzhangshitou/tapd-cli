@@ -1,0 +1,72 @@
+---
+description: 任务产出文件需要交付到 TAPD 需求时的上传方式约束：指定文件类型禁止作为附件上传，必须走项目文档 / Wiki 关联需求
+alwaysApply: true
+enabled: true
+updatedAt: 2026-09-22T00:00:00.000Z
+provider:
+---
+
+# TAPD 任务产出文件交付规则
+
+## 适用范围
+
+执行任务过程中，凡需要把生成的文件交付/挂载到 TAPD **需求（story）** 下时，先判断文件类型，再选择交付方式。
+
+## 核心规则
+
+如果待交付文件的扩展名属于下表所列类型，则：
+
+- **禁止** 使用 `tapd-cli attachment upload`（或任何"上传附件到需求"的方式）把文件挂到需求下；
+- **必须** 改为在 TAPD 生成 **文档（Document）** 或 **Wiki**，并关联到目标需求。
+
+## 需要改走文档 / Wiki 的文件类型
+
+| 类别 | 扩展名 |
+| --- | --- |
+| Word 文档（含 WPS 系） | `doc`、`docx`、`wps`、`wpt`、`et`、`ett` |
+| Excel 表格 | `xls`、`xlsx` |
+| PPT 演示 | `ppt`、`pptx` |
+| PDF | `pdf` |
+| 文本 / 网页 | `txt`、`html`、`htm`、`xml`、`log` |
+| 图片 | `bmp`、`jpg`、`jpeg`、`png`、`gif` |
+
+> 扩展名判断不区分大小写。命中即走文档 / Wiki 方案。
+> 未命中的其它类型（如 `zip`、`xmind`、`mp4` 等）仍可按原有方式上传需求附件。
+
+## 推荐操作方式
+
+### 方式一：上传为项目文档再关联需求
+
+```bash
+# 1. 上传文件到项目文档库，记录返回的文档 ID
+tapd-cli document upload workspaceid=<项目ID> file=<本地文件路径> [folder-id=<目录ID>]
+
+# 2. 将文档关联到需求
+tapd-cli document relate workspaceid=<项目ID> entity-id=<需求ID> \
+          relate-entry-id=<上一步文档ID> entity-type=story relate-type=Document
+```
+
+提示：文档库中若已存在同名/同一文件，优先用 `document relate` 复用关联，**不要重复上传**。
+
+### 方式二：创建 Wiki 再关联需求
+
+```bash
+# 1. 创建 Wiki，记录返回的 Wiki ID
+tapd-cli wiki add workspaceid=<项目ID> name="<标题>" creator=<创建人> \
+              markdown_description="<Markdown 内容>"
+
+# 2. 将 Wiki 关联到需求
+tapd-cli document relate workspaceid=<项目ID> entity-id=<需求ID> \
+          relate-entry-id=<上一步Wiki ID> entity-type=story relate-type=Wiki
+```
+
+说明：
+- `document relate` 只写关联关系，不拷贝文件；一次只能关联一条；重复关联会返回已有关联记录 ID。
+- Wiki 跨项目关联时，需额外传 `selected-workspace-id`。
+- 内容本身是文本（如 `txt` / `md` / `log`）时，优先直接写入 Wiki 正文（`markdown_description`），而不是先落盘再上传。
+
+## 执行要求
+
+1. 交付前先按扩展名判定，命中上表的文件**一律不生成需求附件**。
+2. 若无法确定文件类型或目标需求 ID，先向用户确认，不得默认走附件上传。
+3. 完成后回报实际采用的交付方式（文档 ID 或 Wiki ID）及关联结果。

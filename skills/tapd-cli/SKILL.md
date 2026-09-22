@@ -43,6 +43,7 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 - 同一份文档或 Wiki 已存在且此前转存成功时，禁止重复生成、重复上传相同文件；必须先查询确认（`document list` / `wiki list`），再执行 `document relate` 把已有文档 / 文档目录 / Wiki 关联到目标需求、缺陷或任务。一份文档可关联到多个工作项；仅当文档不存在、此前转存或上传失败、或内容需要更新时，才允许重新生成 / 上传。
 - 仅当用户明确说“Wiki”“Wiki 页面”或明确要求创建在线可编辑页面时，才使用 `wiki`。
 - 执行附件转存、复用已有文档或关联文档前，必须阅读 `references/documents.md` 中的“附件转存到项目文档库”“复用已有文档，避免重复上传”流程。
+- 任务执行中生成的产出文件要交付到需求、缺陷或任务时，命中以下扩展名的一律禁止用 `attachment upload` 作为附件上传，必须改为放入项目文档库或创建 Wiki 后用 `document relate` 关联：`doc` `docx` `wps` `wpt` `et` `ett` `xls` `xlsx` `ppt` `pptx` `pdf` `txt` `html` `htm` `xml` `log` `bmp` `jpg` `jpeg` `png` `gif`（优先 `document upload`，纯文本内容可直接写 Wiki；其它类型不受限）。详见 `references/documents.md` 的“任务产出文件交付到工作项”。
 
 ## 能力边界
 
