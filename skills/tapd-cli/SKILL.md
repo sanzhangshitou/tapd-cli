@@ -26,6 +26,9 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 - 部分链接必须拼接 URL 参数（query string）才能正确访问，此类链接已在备注中说明，例如：`/<id>/prong/stories/edit?story_id=<id>`。
 - 项目链接中 `/tapd_fe/` 前缀为前后端分离的新版前端路由页面，`/<id>/prong/`、`/<id>/bugtrace/` 等为传统 MVC 页面，同一功能可能同时存在两种入口，优先推荐 `/tapd_fe/` 链接。
 - 用户给出真实 ID 时，直接替换占位符后输出完整可点击链接；不要臆造文档之外的 URL。
+- **文档和 Wiki 的链接只按 `references/links/项目链接.md` 中已列出的路径拼装**：文档为 `/<项目ID>/documents/show/<文档ID>`，Wiki 为 `/<项目ID>/markdown_wikis/show/#<Wiki ID>`（Wiki ID 在 `#` 之后）。
+- **拼装时 IP / 域名必须取环境变量 `TAPD_SITE_URL`**（缺省 `https://www.tapd.cn`，拼装前去掉末尾 `/`），禁止写死任何域名。
+- **禁止输出规范之外的路径**：`项目链接.md` 未列出的路径一律视为臆造，不得输出（曾出现臆造 `/documents/list` 的事故）；规范中没有对应条目时，如实说明"该对象暂无可访问的在线链接"，改为给出名称 + ID。
 
 文件索引：
 
@@ -34,7 +37,7 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 | `references/links/官网链接.md` | TAPD 官网页面（首页、价格、解决方案、帮助中心等），无占位符 |
 | `references/links/公司管理页面.md` | 公司管理后台页面（成员权限、服务集成、续费升级等），占位符为公司 ID |
 | `references/links/个人设置和工作页面.md` | 个人工作台、看板、个人设置等页面，无占位符 |
-| `references/links/项目链接.md` | 项目内各业务模块页面（需求/任务/缺陷/迭代/测试/Wiki/报表/发布/视图/项目设置），第一个占位符为项目 ID，第二个一般为工作项 ID |
+| `references/links/项目链接.md` | 项目内各业务模块页面（需求/任务/缺陷/迭代/测试/文档/Wiki/报表/发布/视图/项目设置），第一个占位符为项目 ID，第二个一般为工作项 ID |
 
 ## 项目文档与 Wiki 判定（必须遵守）
 
@@ -42,6 +45,7 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 - 用户说“把需求/缺陷/任务附件转存到项目文档”时，必须下载附件原文件后执行 `document upload`，保留原文件名和原始内容；禁止创建 Wiki 页面代替。
 - 同一份文档或 Wiki 已存在且此前转存成功时，禁止重复生成、重复上传相同文件；必须先查询确认（`document list` / `wiki list`），再执行 `document relate` 把已有文档 / 文档目录 / Wiki 关联到目标需求、缺陷或任务。一份文档可关联到多个工作项；仅当文档不存在、此前转存或上传失败、或内容需要更新时，才允许重新生成 / 上传。
 - 仅当用户明确说“Wiki”“Wiki 页面”或明确要求创建在线可编辑页面时，才使用 `wiki`。
+- 交付文档 / Wiki 时，回复中的链接只按 `references/links/项目链接.md` 的路径拼装（域名取 `TAPD_SITE_URL`）；禁止输出规范外的路径，禁止用需求 / 缺陷详情页链接冒充文档链接。
 - 执行附件转存、复用已有文档或关联文档前，必须阅读 `references/documents.md` 中的“附件转存到项目文档库”“复用已有文档，避免重复上传”流程。
 - 任务执行中生成的产出文件要交付到需求、缺陷或任务时，命中以下扩展名的一律禁止用 `attachment upload` 作为附件上传，必须改为放入项目文档库或创建 Wiki 后用 `document relate` 关联：`doc` `docx` `wps` `wpt` `et` `ett` `xls` `xlsx` `ppt` `pptx` `pdf` `txt` `html` `htm` `xml` `log` `bmp` `jpg` `jpeg` `png` `gif`（优先 `document upload`，纯文本内容可直接写 Wiki；其它类型不受限）。详见 `references/documents.md` 的“任务产出文件交付到工作项”。
 

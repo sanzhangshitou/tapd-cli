@@ -62,6 +62,23 @@ tapd-cli document relate workspaceid=51199303 entity-id=需求ID relate-entry-id
 - 成功响应中 `data.attachment_id` 为关联关系记录 ID，`data.success` 为 `1` 表示成功。
 - 用户要求“把项目文档/文档目录/Wiki 关联到某个需求、缺陷或任务”时使用该命令；若用户要求的是把实体附件内容保存进文档库，仍按“附件转存到项目文档库”流程执行。
 
+## 交付文档链接给用户
+
+用户要求"把链接给我""生成内容链接给我"时，按以下规则执行：
+
+1. 文档链接按以下格式拼装，**这是唯一允许的路径**：
+
+```
+{TAPD_SITE_URL}/{workspace_id}/documents/show/{document_id}
+```
+
+   示例：`https://www.tapd.cn/61175403/documents/show/1161175403001003998`
+   Wiki 链接为 `{TAPD_SITE_URL}/{workspace_id}/markdown_wikis/show/#{wiki_id}`（Wiki ID 在 `#` 之后）。
+2. `{document_id}` 必须取自接口回包的 `Document.id`；禁止用附件 ID、Wiki ID、需求 ID 或缺陷 ID 代替。
+3. 域名取环境变量 `TAPD_SITE_URL`，缺省 `https://www.tapd.cn`，拼装前去掉末尾 `/`；禁止写死域名。
+4. 禁止用需求 / 缺陷详情页链接冒充文档链接；`document relate` 只建立关联关系，文档内容不在需求页内。
+5. **不得输出其它任何路径**：`references/links/项目链接.md` 之外的路径一律视为臆造（如 `/documents/list`、`/documents/view`）；无法确定链接时如实说明"该文档暂无线上访问链接"，并给出文档名 + 文档 ID。
+
 ## 附件转存到项目文档库
 
 按以下顺序执行，不得改为创建 Wiki：
@@ -87,7 +104,7 @@ tapd-cli attachment download workspaceid=51199303 id=附件ID
 tapd-cli document upload workspaceid=51199303 file=/安全临时目录/原文件名
 ```
 
-7. 仅在响应 `status=1` 且返回 `data.Document.id` 后报告成功，同时报告文档名和文档 ID。不要把 Wiki ID 或 Wiki 链接当作项目文档结果。
+7. 仅在响应 `status=1` 且返回 `data.Document.id` 后报告成功，同时报告文档名、文档 ID 和按上述格式拼装的访问链接。不要把 Wiki ID 或 Wiki 链接当作项目文档结果。
 8. 删除临时文件。若下载或上传失败，明确报告失败步骤；不得转而创建 Wiki 作为降级方案。
 
 ## 任务产出文件交付到工作项
