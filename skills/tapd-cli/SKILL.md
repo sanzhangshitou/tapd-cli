@@ -1,6 +1,9 @@
 ---
 name: tapd-cli
 display_name: TAPD CLI
+display_name_en: TAPD
+description_zh: TAPD项目管理
+description_en: TAPD project management
 version: 0.3.0
 author: TAPD
 level: product
