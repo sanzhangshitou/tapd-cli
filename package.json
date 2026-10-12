@@ -24,7 +24,8 @@
     "compile:windows-x64": "bun build skills/tapd-cli/scripts/tapd-cli.cjs --compile --minify --target=bun-windows-x64-baseline --outfile compile/tapd-cli-windows-x64.exe",
     "compile:all": "npm run compile:prepare && npm run compile:darwin-arm64 && npm run compile:darwin-x64 && npm run compile:linux-arm64 && npm run compile:linux-x64 && npm run compile:windows-x64",
     "prepublishOnly": "npm run build:bundle",
-    "test": "NODE=$(which node) CLI=skills/tapd-cli/scripts/tapd-cli.cjs bash src/tests/run-all.sh"
+    "test": "NODE=$(which node) CLI=skills/tapd-cli/scripts/tapd-cli.cjs bash src/tests/run-all.sh",
+    "test:user": "npm run build:bundle && node --test src/tests/user.test.mjs"
   },
   "publishConfig": {
     "registry": "https://mirrors.tencent.com/npm/"

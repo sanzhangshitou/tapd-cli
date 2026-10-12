@@ -70,7 +70,7 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 | `tcase` | add / batch-add / list / update / count / fields / categories / add-category / execute / assign / result / link-plan / remove-from-plan / unlink-story / count-by-category / category-count / custom-fields / story-by-tcase / import-xmind |
 | `testplan` | add / list / update / count / details / progress / tcases / bugs / stories / link-story / unlink-story / by-iteration / fields / tcase-relation |
 | `checklist` | add / list / update / delete |
-| `user` | info / workspaces |
+| `user` | info / workspaces / participant-projects / members |
 
 ## 输入约束
 
@@ -240,7 +240,8 @@ tapd-cli comment add entry-type=$TAPD_ENTRY_TYPE entry-id=$TAPD_ENTRY_ID descrip
 | `tapd-cli tcase import-xmind file=路径 creator=用户名` | 从 `.xmind` 文件导入测试用例 |
 | `tapd-cli testplan progress id=xxx` | 查看测试计划执行进度 |
 | `tapd-cli user info` | 查询当前用户信息 |
-| `tapd-cli user workspaces` | 列出当前用户有权限的所有项目 |
+| `tapd-cli user workspaces` | 列出当前用户担任管理员的项目（非全部有权限的项目） |
+| `tapd-cli user participant-projects nick=用户名 company_id=公司ID` | 列出指定用户在公司中参与的项目，无分页；两个参数必填，`company_id` 也支持 `company-id` |
 
 ## 缺陷字段透传说明
 
