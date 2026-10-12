@@ -81,7 +81,7 @@ registerChecklist(program)
 
 // ─── 兼容 `<entity> --add/--list/...` 语法 ────────────────────────────────────
 const ACTION_FLAGS = new Set([
-  '--add', '--list', '--update', '--count', '--info', '--fields', '--workspaces',
+  '--add', '--list', '--update', '--count', '--info', '--fields', '--workspaces', '--participant-projects',
   '--link', '--related-bugs', '--by-entity', '--download', '--upload',
   '--upload-image', '--upload-image-base64', '--get-image', '--batch-add',
   '--categories', '--add-category', '--story-by-tcase',

@@ -3,7 +3,7 @@ import { apiGet } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson } from '../lib/utils.js'
 
 export function registerUser(program: Command): void {
-  const cmd = program.command('user').description('用户管理（GetUserInfo / ListWorkspaces / Members）')
+  const cmd = program.command('user').description('用户管理（GetUserInfo / ListWorkspaces / ParticipantProjects / Members）')
 
   cmd
     .command('info')
@@ -26,6 +26,24 @@ export function registerUser(program: Command): void {
     )
     .action(async () => {
       printJson(await apiGet('/open_user_app/workspace_list', {}))
+    })
+
+  cmd
+    .command('participant-projects [args...]')
+    .description(
+      '获取用户参与的项目列表（GET /workspaces/user_participant_projects）\n' +
+      '必填: nick(成员昵称)  company_id(公司 ID，也支持 company-id)\n' +
+      '一次查询一个用户，无分页，返回所有符合条件的项目\n' +
+      '示例: tapd-cli user participant-projects nick=用户名 company_id=123456'
+    )
+    .action(async (rawArgs: string[]) => {
+      const kv = parseKV(rawArgs)
+      const companyId = kv['company_id'] ?? kv['company-id']
+      if (!kv['nick']) { console.error('错误: 缺少 nick'); process.exit(1) }
+      if (!companyId) { console.error('错误: 缺少 company_id'); process.exit(1) }
+      printJson(await apiGet('/workspaces/user_participant_projects', {
+        ...passThrough(kv, ['company-id']), company_id: companyId,
+      }))
     })
 
   cmd
