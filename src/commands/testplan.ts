@@ -39,14 +39,14 @@ export function registerTestplan(program: Command): void {
       '必填: workspaceid\n' +
       '可选: id  name  status(open/close)  owner  iteration_id  version\n' +
       '      start_date  end_date  creator  modifier  created  modified\n' +
-      '      limit(默认30,最大200)  page  order  fields\n' +
+      '      limit(默认30,最大200)  page  order(默认 created desc，可显式覆盖)  fields\n' +
       '示例: tapd-cli testplan list workspaceid=123 status=open'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/test_plans', { workspace_id: workspaceId, ...passThrough(kv) }))
+      printJson(await apiGet('/test_plans', { workspace_id: workspaceId, order: 'created desc', ...passThrough(kv) }))
     })
 
   cmd

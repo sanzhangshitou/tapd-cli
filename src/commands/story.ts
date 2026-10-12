@@ -138,7 +138,7 @@ export function registerStory(program: Command): void {
       '可选: id  name  status  v_status  with_v_status=1  priority_label  owner\n' +
       '      iteration_id  include_sub_iteration=1  category_id  include_sub_category=1\n' +
       '      creator  developer  begin  due  created  modified  parent_id  ancestor_id\n' +
-      '      label  release_id  limit(默认30,最大200)  page  order  fields\n' +
+      '      label  release_id  limit(默认30,最大200)  page  order(默认 created desc，可显式覆盖)  fields\n' +
       '提示: 推荐用 v_status=规划中 而非 status（中文更直观，不依赖项目配置的英文Key）\n' +
       '示例: tapd-cli story list workspaceid=123 v_status=规划中 with_v_status=1 limit=10'
     )
@@ -146,7 +146,7 @@ export function registerStory(program: Command): void {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/stories', { workspace_id: workspaceId, ...passThrough(kv) }))
+      printJson(await apiGet('/stories', { workspace_id: workspaceId, order: 'created desc', ...passThrough(kv) }))
     })
 
   cmd

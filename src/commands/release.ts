@@ -38,14 +38,14 @@ export function registerRelease(program: Command): void {
       '查询发布计划列表（GET /new_releases）\n' +
       '必填: workspaceid\n' +
       '可选: id  name  status(open/done)  startdate  enddate  creator  created  modified\n' +
-      '      limit(默认30,最大200)  page  order  fields\n' +
+      '      limit(默认30,最大200)  page  order(默认 created desc，可显式覆盖)  fields\n' +
       '示例: tapd-cli release list workspaceid=123 status=open limit=10'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/new_releases', { workspace_id: workspaceId, ...passThrough(kv) }))
+      printJson(await apiGet('/new_releases', { workspace_id: workspaceId, order: 'created desc', ...passThrough(kv) }))
     })
 
   cmd

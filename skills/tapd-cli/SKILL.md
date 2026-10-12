@@ -78,6 +78,8 @@ description: Use this skill when you need to query or update TAPD stories, bugs,
 - 所有业务参数使用 `key=value` 格式传入。
 - 参数名支持 `-` 和 `_` 两种分隔符，例如 `entry-id` 等价于 `entry_id`。
 - 命令行显式传参优先级高于环境变量默认值。
+- `bug`、`story`、`task`、`iteration`、`release`、`timesheet`、`testplan`、`tcase`、`comment`、`checklist` 的 `list` 默认传入 `order="created desc"`，可用 `order="created asc"` 等显式参数覆盖。
+- 默认排序不改变 `limit` / `page`，不代表返回全部结果；使用 `cursor` 游标翻页时必须显式传入 `order="id asc"` 或 `order="id desc"`，并保持各页排序一致。
 - 使用非快捷命令时，必须先执行 `tapd-cli <entity> <subcommand> --help` 查看参数说明，禁止猜测参数。
 - 涉及 Token、密钥、Cookie 等敏感信息时禁止输出明文。
 

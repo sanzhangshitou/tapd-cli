@@ -206,7 +206,7 @@ export function registerComment(program: Command): void {
       '查询评论列表（GET /comments）\n' +
       '必填: workspaceid\n' +
       '可选: id  entry-type  entry-id  author  root-id  reply-id\n' +
-      '      created  modified  limit(默认30,最大200)  page  order  fields\n' +
+      '      created  modified  limit(默认30,最大200)  page  order(默认 created desc，可显式覆盖)  fields\n' +
       '      --full  输出完整 HTML（默认只输出纯文本）\n' +
       '示例: tapd-cli comment list workspaceid=123 entry-type=stories entry-id=456\n' +
       '      tapd-cli comment list workspaceid=123 entry-type=stories entry-id=456 --full'
@@ -216,7 +216,7 @@ export function registerComment(program: Command): void {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      const res = await apiGet('/comments', { workspace_id: workspaceId, ...passThrough(kv) })
+      const res = await apiGet('/comments', { workspace_id: workspaceId, order: 'created desc', ...passThrough(kv) })
       printJson(processCommentList(res, !!opts.full))
     })
 

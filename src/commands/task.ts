@@ -88,14 +88,14 @@ export function registerTask(program: Command): void {
       '必填: workspaceid\n' +
       '可选: id  name  status(open/progressing/done)  owner  story_id  iteration_id\n' +
       '      creator  begin  due  created  modified  label  priority_label\n' +
-      '      limit(默认30,最大200)  page  order  fields\n' +
+      '      limit(默认30,最大200)  page  order(默认 created desc，可显式覆盖)  fields\n' +
       '示例: tapd-cli task list workspaceid=123 status=progressing owner=user1'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/tasks', { workspace_id: workspaceId, ...passThrough(kv) }))
+      printJson(await apiGet('/tasks', { workspace_id: workspaceId, order: 'created desc', ...passThrough(kv) }))
     })
 
   cmd
