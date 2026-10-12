@@ -75,6 +75,10 @@ export TAPD_WORKSPACE_IDS=12345678
 
 所有参数使用 `key=value` 格式传入，`workspaceid` 可省略（自动读取 `TAPD_WORKSPACE_IDS` 第一个值）。
 
+`bug`、`story`、`task`、`iteration`、`release`、`timesheet`、`testplan`、`tcase`、`comment`、`checklist` 的 `list` 请求默认传入 `order="created desc"`，优先返回新创建的记录。显式传入 `order` 可覆盖，例如 `tapd-cli bug list order="created asc"`。
+
+排序不改变 `limit` / `page`，也不会自动获取全部结果。使用 `cursor` 游标翻页时，需显式指定 `order="id asc"` 或 `order="id desc"`，并在各页保持排序一致。
+
 ### 示例
 
 ```bash

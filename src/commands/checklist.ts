@@ -15,7 +15,7 @@ export function registerChecklist(program: Command): void {
       '必填: workspaceid\n' +
       '可选: id  name  status(open/done)  owner  cc  creator  begin  due\n' +
       '      created  modified  completed  relate-entity-type  relate-entity-id\n' +
-      '      custom-field-two  custom_field_*  limit(默认30,最大200)  page  order  fields\n' +
+      '      custom-field-two  custom_field_*  limit(默认30,最大200)  page  order(默认 created desc，可显式覆盖)  fields\n' +
       '示例: tapd-cli checklist list workspaceid=123 status=open\n' +
       '      tapd-cli checklist list workspaceid=123 relate-entity-type=bug relate-entity-id=456'
     )
@@ -23,7 +23,7 @@ export function registerChecklist(program: Command): void {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/check_lists', { workspace_id: workspaceId, ...passThrough(kv) }))
+      printJson(await apiGet('/check_lists', { workspace_id: workspaceId, order: 'created desc', ...passThrough(kv) }))
     })
 
   cmd

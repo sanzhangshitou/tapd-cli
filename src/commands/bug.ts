@@ -40,14 +40,14 @@ export function registerBug(program: Command): void {
       '必填: workspaceid\n' +
       '可选: id  title  status  v_status  severity  priority_label  current_owner\n' +
       '      reporter  iteration_id  module  resolution  created  modified  deadline\n' +
-      '      label  limit(默认30,最大200)  page  order  fields\n' +
+      '      label  limit(默认30,最大200)  page  order(默认 created desc，可显式覆盖)  fields\n' +
       '示例: tapd-cli bug list workspaceid=123 status=new severity=fatal limit=20'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/bugs', { workspace_id: workspaceId, ...passThrough(kv) }))
+      printJson(await apiGet('/bugs', { workspace_id: workspaceId, order: 'created desc', ...passThrough(kv) }))
     })
 
   cmd

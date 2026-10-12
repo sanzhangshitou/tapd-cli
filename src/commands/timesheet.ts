@@ -45,14 +45,14 @@ export function registerTimesheet(program: Command): void {
       '必填: workspaceid\n' +
       '可选: id  entity_type  entity_id  owner  spentdate  created  modified\n' +
       '      is_delete(0/1)  include_parent_story_timesheet(0/1)  memo\n' +
-      '      limit(默认30,最大200)  page  order  fields\n' +
+      '      limit(默认30,最大200)  page  order(默认 created desc，可显式覆盖)  fields\n' +
       '示例: tapd-cli timesheet list workspaceid=123 entity_type=story entity_id=456'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/timesheets', { workspace_id: workspaceId, ...passThrough(kv) }))
+      printJson(await apiGet('/timesheets', { workspace_id: workspaceId, order: 'created desc', ...passThrough(kv) }))
     })
 
   cmd

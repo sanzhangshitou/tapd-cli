@@ -375,14 +375,14 @@ export function registerTcase(program: Command): void {
       '查询测试用例列表（GET /tcases）\n' +
       '必填: workspaceid\n' +
       '可选: id  name  status  priority  type  category_id  creator\n' +
-      '      created  modified  limit(默认30,最大200)  page  order  fields\n' +
+      '      created  modified  limit(默认30,最大200)  page  order(默认 created desc，可显式覆盖)  fields\n' +
       '示例: tapd-cli tcase list workspaceid=123 priority=高 limit=20'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
       const workspaceId = wsId(kv)
       if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/tcases', { workspace_id: workspaceId, ...passThrough(kv) }))
+      printJson(await apiGet('/tcases', { workspace_id: workspaceId, order: 'created desc', ...passThrough(kv) }))
     })
 
   cmd
