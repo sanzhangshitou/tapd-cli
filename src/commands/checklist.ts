@@ -14,10 +14,10 @@ export function registerChecklist(program: Command): void {
       '查询检查清单列表（GET /check_lists）\n' +
       '必填: workspaceid\n' +
       '可选: id  name  status(open/done)  owner  cc  creator  begin  due\n' +
-      '      created  modified  completed  relate-entity-type  relate-entity-id\n' +
-      '      custom-field-two  custom_field_*  limit(默认30,最大200)  page  order(默认 created desc，可显式覆盖)  fields\n' +
+      '      created  modified  completed  relate_entity_type  relate_entity_id\n' +
+      '      custom_field_two  custom_field_*  limit(默认30,最大200)  page  order(默认 created desc，可显式覆盖)  fields\n' +
       '示例: tapd-cli checklist list workspaceid=123 status=open\n' +
-      '      tapd-cli checklist list workspaceid=123 relate-entity-type=bug relate-entity-id=456'
+      '      tapd-cli checklist list workspaceid=123 relate_entity_type=bug relate_entity_id=456'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
@@ -30,12 +30,12 @@ export function registerChecklist(program: Command): void {
     .command('add [args...]')
     .description(
       '新建检查清单（POST /check_lists）\n' +
-      '必填: workspaceid  name  relate-entity-type(story/bug)  relate-entity-id\n' +
+      '必填: workspaceid  name  relate_entity_type(story/bug)  relate_entity_id\n' +
       '可选: owner  cc  creator(默认 $TAPD_NPC_ROLE)  begin  due\n' +
-      '      custom-field-two  cus_{自定义字段别名}  custom_field_*\n' +
+      '      custom_field_two  cus_{自定义字段别名}  custom_field_*\n' +
       '注意: 检查清单必须绑定到需求或缺陷，单个父对象最多 200 条\n' +
       '示例: tapd-cli checklist add workspaceid=123 name="上线检查" \\\n' +
-      '              relate-entity-type=story relate-entity-id=456 owner=user1'
+      '              relate_entity_type=story relate_entity_id=456 owner=user1'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
@@ -49,20 +49,20 @@ export function registerChecklist(program: Command): void {
       const errors: string[] = []
       if (!workspaceId) errors.push('  ✗ workspaceid        — 项目 ID（或设置 TAPD_WORKSPACE_IDS 环境变量）')
       if (!name) errors.push('  ✗ name               — 标题')
-      if (!relateEntityType) errors.push('  ✗ relate-entity-type — 关联对象类型: story / bug')
-      if (!relateEntityId) errors.push('  ✗ relate-entity-id   — 关联对象 ID（需求/缺陷的 ID）')
+      if (!relateEntityType) errors.push('  ✗ relate_entity_type — 关联对象类型: story / bug')
+      if (!relateEntityId) errors.push('  ✗ relate_entity_id   — 关联对象 ID（需求/缺陷的 ID）')
 
       if (errors.length > 0) {
         console.error('错误: 缺少必填参数：\n' + errors.join('\n'))
         console.error('\n完整示例:')
         console.error('  tapd-cli checklist add workspaceid=12345678 name="上线检查" \\')
-        console.error('          relate-entity-type=story relate-entity-id=1131372104001000001')
+        console.error('          relate_entity_type=story relate_entity_id=1131372104001000001')
         process.exit(1)
       }
 
       // 校验关联对象类型（仅支持 story / bug）
       if (!['story', 'bug'].includes(relateEntityType.toLowerCase())) {
-        console.error(`错误: relate-entity-type "${relateEntityType}" 不合法，仅支持 story / bug`)
+        console.error(`错误: relate_entity_type "${relateEntityType}" 不合法，仅支持 story / bug`)
         process.exit(1)
       }
 
@@ -91,7 +91,7 @@ export function registerChecklist(program: Command): void {
       '更新检查清单（POST /check_lists）\n' +
       '必填: workspaceid  id\n' +
       '可选: name  status(open/done，done 会写入完成时间，open 会清空)  owner\n' +
-      '      current-user(变更人)  cc  begin  due  custom-field-two  cus_{...}  custom_field_*\n' +
+      '      current_user(变更人)  cc  begin  due  custom_field_two  cus_{...}  custom_field_*\n' +
       '注意: 完成/重新开启检查清单通过更新 status 完成，无需单独调用工作流接口\n' +
       '示例: tapd-cli checklist update workspaceid=123 id=456 status=done\n' +
       '      tapd-cli checklist update workspaceid=123 id=456 name="新标题"'
@@ -109,8 +109,8 @@ export function registerChecklist(program: Command): void {
     .command('delete [args...]')
     .description(
       '删除检查清单（DELETE /check_lists）\n' +
-      '必填: workspaceid  id  current-user(当前操作人，非创建人需为项目管理员)\n' +
-      '示例: tapd-cli checklist delete workspaceid=123 id=456 current-user=user1'
+      '必填: workspaceid  id  current_user(当前操作人，非创建人需为项目管理员)\n' +
+      '示例: tapd-cli checklist delete workspaceid=123 id=456 current_user=user1'
     )
     .action(async (rawArgs: string[]) => {
       const kv = parseKV(rawArgs)
@@ -121,12 +121,12 @@ export function registerChecklist(program: Command): void {
       const errors: string[] = []
       if (!workspaceId) errors.push('  ✗ workspaceid  — 项目 ID（或设置 TAPD_WORKSPACE_IDS 环境变量）')
       if (!id) errors.push('  ✗ id           — 检查清单 ID')
-      if (!currentUser) errors.push('  ✗ current-user — 当前操作人（或设置 TAPD_USER_NAME / TAPD_NPC_ROLE 环境变量）')
+      if (!currentUser) errors.push('  ✗ current_user — 当前操作人（或设置 TAPD_USER_NAME / TAPD_NPC_ROLE 环境变量）')
 
       if (errors.length > 0) {
         console.error('错误: 缺少必填参数：\n' + errors.join('\n'))
         console.error('\n完整示例:')
-        console.error('  tapd-cli checklist delete workspaceid=12345678 id=1010104801122100052 current-user=user1')
+        console.error('  tapd-cli checklist delete workspaceid=12345678 id=1010104801122100052 current_user=user1')
         process.exit(1)
       }
 
