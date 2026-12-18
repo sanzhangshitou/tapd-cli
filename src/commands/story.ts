@@ -2,6 +2,7 @@ import { Command } from 'commander'
 import { apiPost, apiPostJson, apiGet } from '../lib/http.js'
 import { parseKV, wsId, passThrough, printJson, validateCustomFields } from '../lib/utils.js'
 import { env } from '../lib/env.js'
+import { getNewTaskWorkitemTypeId } from './task.js'
 
 // ============================================================
 // 需求前后置关系（WorkitemTimeRelation）公共处理
@@ -99,6 +100,18 @@ function flattenRelations(relations: Array<Record<string, string>>, prefix = 're
   return params
 }
 
+async function storyQueryParams(rawArgs: string[]): Promise<Record<string, string>> {
+  const kv = parseKV(rawArgs)
+  const workspaceId = wsId(kv)
+  if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
+  const params = passThrough(kv)
+  if (!params.workitem_type_id) {
+    const taskTypeId = await getNewTaskWorkitemTypeId(workspaceId)
+    if (taskTypeId) params.workitem_type_id = `NOT_EQ<${taskTypeId}>`
+  }
+  return { workspace_id: workspaceId, ...params }
+}
+
 export function registerStory(program: Command): void {
   const cmd = program.command('story').description(
     '需求管理（AddStory / ListStories / UpdateStory / CountStories / GetFields / ' +
@@ -135,6 +148,7 @@ export function registerStory(program: Command): void {
     .description(
       '查询需求列表（GET /stories）\n' +
       '必填: workspaceid\n' +
+      '默认排除项目已启用的「任务」需求类别；显式指定 workitem_type_id 时按指定类别查询\n' +
       '可选: id  name  status  v_status  with_v_status=1  priority_label  owner\n' +
       '      iteration_id  include_sub_iteration=1  category_id  include_sub_category=1\n' +
       '      creator  developer  begin  due  created  modified  parent_id  ancestor_id\n' +
@@ -143,10 +157,8 @@ export function registerStory(program: Command): void {
       '示例: tapd-cli story list workspaceid=123 v_status=规划中 with_v_status=1 limit=10'
     )
     .action(async (rawArgs: string[]) => {
-      const kv = parseKV(rawArgs)
-      const workspaceId = wsId(kv)
-      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/stories', { workspace_id: workspaceId, order: 'created desc', ...passThrough(kv) }))
+      const params = await storyQueryParams(rawArgs)
+      printJson(await apiGet('/stories', { order: 'created desc', ...params }))
     })
 
   cmd
@@ -174,14 +186,13 @@ export function registerStory(program: Command): void {
     .description(
       '统计需求数量（GET /stories/count）\n' +
       '必填: workspaceid\n' +
+      '默认排除项目已启用的「任务」需求类别；显式指定 workitem_type_id 时按指定类别统计\n' +
       '可选: status  v_status  priority_label  owner  iteration_id  category_id 等\n' +
       '示例: tapd-cli story count workspaceid=123 status=planning'
     )
     .action(async (rawArgs: string[]) => {
-      const kv = parseKV(rawArgs)
-      const workspaceId = wsId(kv)
-      if (!workspaceId) { console.error('错误: 缺少 workspaceid'); process.exit(1) }
-      printJson(await apiGet('/stories/count', { workspace_id: workspaceId, ...passThrough(kv) }))
+      const params = await storyQueryParams(rawArgs)
+      printJson(await apiGet('/stories/count', params))
     })
 
   cmd
