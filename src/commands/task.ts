@@ -8,7 +8,7 @@ import { env } from '../lib/env.js'
  * 通过 GET /workitem_types?english_name=task 查询，
  * 返回已启用的 task 类型的 workitem_type_id（无则返回 null）。
  */
-async function getNewTaskWorkitemTypeId(workspaceId: string): Promise<string | null> {
+export async function getNewTaskWorkitemTypeId(workspaceId: string): Promise<string | null> {
   try {
     const res = await apiGet('/workitem_types', {
       workspace_id: workspaceId,
